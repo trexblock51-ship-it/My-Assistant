@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="km">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>កំណត់ត្រាវត្តមានប្រចាំថ្ងៃ — ចូល និងចេញធ្វើការ</title>
+    <meta name="description" content="គេហទំព័រកត់ត្រាវត្តមាន ចូល-ចេញធ្វើការប្រចាំថ្ងៃ (08:00 - 17:00) គណនានាទីយឺត លឿន ម៉ោងបន្ថែម សុំច្បាប់ និងរបាយការណ៍ប្រចាំខែ។" />
+    <meta name="theme-color" content="#f8fafc" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="វត្តមាន" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="កំណត់ត្រាវត្តមានប្រចាំថ្ងៃ — ចូល និងចេញធ្វើការ" />
+    <meta property="og:description" content="គេហទំព័រកត់ត្រាវត្តមាន ចូល-ចេញធ្វើការប្រចាំថ្ងៃ (08:00 - 17:00) គណនានាទីយឺត លឿន ម៉ោងបន្ថែម សុំច្បាប់ និងរបាយការណ៍ប្រចាំខែ។" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('khmer_attendance_theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var useDark = saved === 'dark' || (saved !== 'light' && prefersDark);
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (useDark) {
+            document.documentElement.classList.add('dark');
+            if (themeMeta) themeMeta.setAttribute('content', '#020617');
+          } else {
+            document.documentElement.classList.remove('dark');
+            if (themeMeta) themeMeta.setAttribute('content', '#f8fafc');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased selection:bg-blue-100 selection:text-blue-900 dark:selection:bg-blue-900/50 dark:selection:text-blue-100 transition-colors duration-200">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "កំណត់ត្រាវត្តមានប្រចាំថ្ងៃ",
+  "description": "គេហទំព័រកត់ត្រាវត្តមាន ចូល-ចេញធ្វើការប្រចាំថ្ងៃ (08:00 - 17:00) គណនានាទីយឺត លឿន ម៉ោងបន្ថែម សុំច្បាប់ និងរបាយការណ៍ប្រចាំខែ។",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
