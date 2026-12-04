@@ -151,7 +151,7 @@ export function MonthlyAnalyticsView({
             ) : (
               <Copy className="w-4 h-4 shrink-0" />
             )}
-            <span>{copiedJustNow ? 'បានចម្លងរួច!' : 'ចម្លងសារផ្ញើមេ'}</span>
+            <span>{copiedJustNow ? 'បានចម្លងរួច!' : 'ចម្លង'}</span>
           </motion.button>
 
           <motion.button
@@ -553,11 +553,11 @@ export function MonthlyAnalyticsView({
               </span>
               <div className="flex flex-wrap items-center gap-4 font-mono tabular-nums font-semibold">
                 <span className="text-amber-700 dark:text-amber-400">
-                  មកយឺតសរុប {summary.totalLateMinutes} នាទី (
+                  មកយឺត {summary.totalLateMinutes} នាទី (
                   {minutesToDurationKhmer(summary.totalLateMinutes)})
                 </span>
                 <span className="text-indigo-700 dark:text-indigo-400">
-                  OT សរុប {summary.totalOvertimeMinutes} នាទី (
+                  ថែមម៉ោង {summary.totalOvertimeMinutes} នាទី (
                   {minutesToDurationKhmer(summary.totalOvertimeMinutes)})
                 </span>
               </div>

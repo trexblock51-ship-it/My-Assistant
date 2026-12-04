@@ -3,6 +3,7 @@ import {
   CalendarOff,
   CheckCircle2,
   Clock,
+  Landmark,
   LogIn,
   LogOut,
   Pencil,
@@ -10,6 +11,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import type { AttendanceRecord } from '../types/attendance';
+import { getHolidayByDate } from '../utils/khmerHolidays';
 import {
   calculateWorkedMinutes,
   evaluateAfternoonArrival,
@@ -230,6 +232,26 @@ export function TodayConsole({
               </>
             )}
           </div>
+
+          {(() => {
+            const todayHoliday = getHolidayByDate(todayISO);
+            if (!todayHoliday) return null;
+            return (
+              <div
+                className={`flex items-center gap-2 text-xs sm:text-sm font-medium ${
+                  todayHoliday.isOfficialHoliday
+                    ? 'text-rose-700 dark:text-rose-300'
+                    : 'text-amber-700 dark:text-amber-300'
+                }`}
+              >
+                <Landmark className="w-4 h-4 shrink-0" />
+                <span>
+                  {todayHoliday.isOfficialHoliday ? 'ថ្ងៃបុណ្យជាតិ៖' : 'ពិធីប្រពៃណី៖'}{' '}
+                  {todayHoliday.khmerName}
+                </span>
+              </div>
+            );
+          })()}
 
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-4">

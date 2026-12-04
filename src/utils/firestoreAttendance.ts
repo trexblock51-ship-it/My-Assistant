@@ -84,10 +84,20 @@ export async function ensureUserProfile(user: User): Promise<UserProfileData> {
     const isCompleted = existing.profileCompleted === true && storedName.length >= 2;
     const effectiveName = storedName || safeGoogleName;
 
+    const hasStoredPhotoField = typeof existing.photoURL === 'string';
+    const storedPhotoURL = hasStoredPhotoField
+      ? existing.photoURL.trim().slice(0, 512)
+      : '';
+    const effectivePhotoURL = hasStoredPhotoField
+      ? storedPhotoURL === '' && isCompleted
+        ? ''
+        : storedPhotoURL || safePhotoURL
+      : safePhotoURL;
+
     const updatePayload: Record<string, unknown> = {
       email: safeEmail,
       displayName: effectiveName,
-      photoURL: safePhotoURL,
+      photoURL: effectivePhotoURL,
       profileCompleted: isCompleted,
       updatedAt: serverTimestamp(),
     };
@@ -103,7 +113,7 @@ export async function ensureUserProfile(user: User): Promise<UserProfileData> {
       uid: user.uid,
       email: safeEmail,
       displayName: effectiveName,
-      photoURL: safePhotoURL,
+      photoURL: effectivePhotoURL,
       profileCompleted: isCompleted,
     };
   } catch (error) {

@@ -35,6 +35,12 @@ service cloud.firestore {
       return isVerified() && request.auth.uid == userId;
     }
 
+    function isCreatorEmail() {
+      return isVerified()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'trexblock51@gmail.com';
+    }
+
     function isValidTimeString(val) {
       return val is string && val.size() == 5 && val.matches('^[0-2][0-9]:[0-5][0-9]$');
     }
@@ -64,6 +70,90 @@ service cloud.firestore {
         && data.profileCompleted is bool
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'photoURL',
+          'bio',
+          'department',
+          'accentTheme',
+          'avatarFrame',
+          'avatarSticker',
+          'creatorBadgeText',
+          'isCreator',
+          'isPublic',
+          'presenceStatus',
+          'lastSeenAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'photoURL',
+          'bio',
+          'department',
+          'accentTheme',
+          'avatarFrame',
+          'avatarSticker',
+          'creatorBadgeText',
+          'isCreator',
+          'isPublic',
+          'presenceStatus',
+          'lastSeenAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.photoURL is string
+        && data.photoURL.size() <= 512
+        && (data.photoURL == '' || data.photoURL.matches('^https?://.*') || data.photoURL.matches('^/assets/aistudio/[a-zA-Z0-9_\\-\\.]+$'))
+        && data.bio is string
+        && data.bio.size() <= 180
+        && data.department is string
+        && data.department.size() <= 80
+        && data.accentTheme is string
+        && data.accentTheme in ['blue', 'emerald', 'indigo', 'rose', 'amber', 'gold']
+        && (data.accentTheme != 'gold' || isCreatorEmail())
+        && data.avatarFrame is string
+        && data.avatarFrame in ['classic', 'ocean', 'emerald', 'royal', 'creator_aurora']
+        && (data.avatarFrame != 'creator_aurora' || isCreatorEmail())
+        && data.avatarSticker is string
+        && data.avatarSticker in ['none', 'spark', 'leaf', 'star', 'briefcase', 'crown']
+        && (data.avatarSticker != 'crown' || isCreatorEmail())
+        && data.creatorBadgeText is string
+        && data.creatorBadgeText.size() <= 60
+        && (data.creatorBadgeText.size() == 0 || isCreatorEmail())
+        && data.isCreator is bool
+        && (data.isCreator == false || isCreatorEmail())
+        && data.isPublic is bool
+        && data.presenceStatus is string
+        && data.presenceStatus in ['online', 'busy', 'away']
+        && data.lastSeenAt is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProfileLike(data, targetUid, reactorUid) {
+      return data.keys().hasAll(['targetUid', 'reactorUid', 'createdAt'])
+        && data.keys().hasOnly(['targetUid', 'reactorUid', 'createdAt'])
+        && data.targetUid is string
+        && isValidId(data.targetUid)
+        && data.targetUid == targetUid
+        && data.reactorUid is string
+        && isValidId(data.reactorUid)
+        && data.reactorUid == reactorUid
+        && data.reactorUid == request.auth.uid
+        && data.createdAt is timestamp;
     }
 
     function isValidAttendanceEntry(data, userId, dateId) {
@@ -157,6 +247,73 @@ service cloud.firestore {
           && isValidId(userId)
           && isValidDateId(dateId)
           && existing().uid == request.auth.uid;
+      }
+    }
+
+    match /publicProfiles/{userId} {
+      allow get: if isVerified()
+        && isValidId(userId)
+        && (isOwner(userId) || (resource != null && existing().isPublic == true));
+
+      allow list: if isVerified() && existing().isPublic == true;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidPublicProfile(incoming(), userId)
+        && incoming().lastSeenAt == request.time
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(userId))
+        && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidPublicProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().lastSeenAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(userId))
+        && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'photoURL',
+          'bio',
+          'department',
+          'accentTheme',
+          'avatarFrame',
+          'avatarSticker',
+          'creatorBadgeText',
+          'isCreator',
+          'isPublic',
+          'presenceStatus',
+          'lastSeenAt',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+
+      match /likes/{reactorUid} {
+        allow get: if isVerified()
+          && isValidId(userId)
+          && isValidId(reactorUid);
+
+        allow list: if isVerified() && existing().targetUid == userId;
+
+        allow create: if isOwner(reactorUid)
+          && isValidId(userId)
+          && isValidId(reactorUid)
+          && isValidProfileLike(incoming(), userId, reactorUid)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/publicProfiles/$(userId))
+          && get(/databases/$(database)/documents/publicProfiles/$(userId)).data.isPublic == true;
+
+        allow update: if false;
+
+        allow delete: if isOwner(reactorUid)
+          && isValidId(userId)
+          && isValidId(reactorUid)
+          && existing().reactorUid == request.auth.uid;
       }
     }
   }

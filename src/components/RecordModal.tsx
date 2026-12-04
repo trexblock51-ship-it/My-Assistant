@@ -1,10 +1,11 @@
-import { X } from 'lucide-react';
+import { Landmark, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type {
   AttendanceRecord,
   LeaveCategory,
   RecordType,
 } from '../types/attendance';
+import { getHolidayByDate } from '../utils/khmerHolidays';
 import {
   calculateLunchOverlapMinutes,
   calculateWorkedMinutes,
@@ -25,6 +26,8 @@ interface RecordModalProps {
   isOpen: boolean;
   initialDate: string;
   initialType: RecordType;
+  initialLeaveCategory?: LeaveCategory;
+  initialNote?: string;
   existingRecord?: AttendanceRecord;
   allRecords: AttendanceRecord[];
   onClose: () => void;
@@ -43,6 +46,8 @@ export function RecordModal({
   isOpen,
   initialDate,
   initialType,
+  initialLeaveCategory,
+  initialNote,
   existingRecord,
   allRecords,
   onClose,
@@ -74,10 +79,10 @@ export function RecordModal({
       setCheckIn(WORK_START_TIME);
       setBreakIn(LUNCH_END_TIME);
       setCheckOut(WORK_END_TIME);
-      setLeaveCategory('personal');
-      setNote('');
+      setLeaveCategory(initialLeaveCategory || 'personal');
+      setNote(initialNote || '');
     }
-  }, [isOpen, existingRecord, initialDate, initialType]);
+  }, [isOpen, existingRecord, initialDate, initialType, initialLeaveCategory, initialNote]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -111,6 +116,7 @@ export function RecordModal({
 
   const existingSameDate =
     !existingRecord && allRecords.some((r) => r.date === date);
+  const holidayOnDate = date ? getHolidayByDate(date) : undefined;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -236,6 +242,30 @@ export function RecordModal({
               <p className="text-xs text-amber-700 dark:text-amber-400">
                 ថ្ងៃនេះមានកំណត់ត្រារួចហើយ — ការរក្សាទុកនឹងជំនួសកំណត់ត្រាចាស់។
               </p>
+            )}
+            {holidayOnDate && (
+              <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-rose-50/75 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-900/60 text-xs">
+                <div className="flex items-center gap-1.5 text-rose-700 dark:text-rose-300 min-w-0">
+                  <Landmark className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate font-medium">
+                    {holidayOnDate.khmerName}
+                  </span>
+                </div>
+                {holidayOnDate.isOfficialHoliday &&
+                  (type !== 'leave' || leaveCategory !== 'holiday') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setType('leave');
+                        setLeaveCategory('holiday');
+                        if (!note.trim()) setNote(holidayOnDate.khmerName);
+                      }}
+                      className="text-rose-700 dark:text-rose-300 font-semibold hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      ជ្រើសថ្ងៃបុណ្យ
+                    </button>
+                  )}
+              </div>
             )}
           </div>
 

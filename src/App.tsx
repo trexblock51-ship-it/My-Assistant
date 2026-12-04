@@ -25,10 +25,12 @@ import {
   CheckInCelebration,
   type CelebrationState,
 } from './components/CheckInCelebration';
-import { EditNameModal } from './components/EditNameModal';
+import { CommunityProfilesView } from './components/CommunityProfilesView';
+import { CustomProfileModal } from './components/CustomProfileModal';
 import { EmailVerificationScreen } from './components/EmailVerificationScreen';
 import { Header } from './components/Header';
 import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
+import { KhmerHolidayCalendarView } from './components/KhmerHolidayCalendarView';
 import { LinkPasswordModal } from './components/LinkPasswordModal';
 import { LogbookSection } from './components/LogbookSection';
 import { MobileAccountView } from './components/MobileAccountView';
@@ -37,6 +39,7 @@ import { MonthlyAnalyticsView } from './components/MonthlyAnalyticsView';
 import { MonthlySummaryStrip } from './components/MonthlySummaryStrip';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PrintableReportSheet } from './components/PrintableReportSheet';
+import { ProfileShowcaseModal } from './components/ProfileShowcaseModal';
 import { RealNameSetupScreen } from './components/RealNameSetupScreen';
 import { RecordModal } from './components/RecordModal';
 import { ToastContainer } from './components/Toast';
@@ -45,9 +48,12 @@ import { auth, googleProvider } from './firebase';
 import type {
   AppView,
   AttendanceRecord,
+  LeaveCategory,
   RecordType,
   ToastMessage,
 } from './types/attendance';
+import type { CustomProfileUpdateInput, PublicProfile } from './types/profile';
+import { isCreatorAccount } from './utils/creator';
 import {
   deleteUserAttendanceRecord,
   ensureUserProfile,
@@ -56,6 +62,15 @@ import {
   updateUserRealName,
   type UserProfileData,
 } from './utils/firestoreAttendance';
+import {
+  isProfileOnlineNow,
+  sanitizePhotoURL,
+  saveCustomPublicProfile,
+  subscribeMyPublicProfile,
+  subscribePublicDirectory,
+  syncPublicProfileOnLogin,
+  touchPresenceHeartbeat,
+} from './utils/firestoreProfiles';
 import { copyCurrentPageUrl, isInAppBrowser, isIOSDevice } from './utils/browserEnv';
 import {
   exportMonthToCsv,
@@ -77,7 +92,13 @@ import {
 } from './utils/time';
 
 const THEME_STORAGE_KEY = 'khmer_attendance_theme';
-const MOBILE_SWIPE_TABS: AppView[] = ['today', 'history', 'report', 'account'];
+const MOBILE_SWIPE_TABS: AppView[] = [
+  'today',
+  'history',
+  'calendar',
+  'report',
+  'account',
+];
 
 function getInitialIsDark(): boolean {
   try {
@@ -97,7 +118,9 @@ function getInitialAppView(): AppView {
     if (
       viewParam === 'today' ||
       viewParam === 'history' ||
+      viewParam === 'calendar' ||
       viewParam === 'report' ||
+      viewParam === 'community' ||
       viewParam === 'account'
     ) {
       return viewParam;
@@ -179,6 +202,8 @@ interface ModalState {
   isOpen: boolean;
   initialDate: string;
   initialType: RecordType;
+  initialLeaveCategory?: LeaveCategory;
+  initialNote?: string;
   editingRecord?: AttendanceRecord;
 }
 
@@ -199,6 +224,10 @@ export default function App() {
     getLocalMonthKey()
   );
   const [activeView, setActiveView] = useState<AppView>(() => getInitialAppView());
+  const [myPublicProfile, setMyPublicProfile] = useState<PublicProfile | null>(null);
+  const [publicProfiles, setPublicProfiles] = useState<PublicProfile[]>([]);
+  const [isDirectoryLoading, setIsDirectoryLoading] = useState(false);
+  const [showcaseProfile, setShowcaseProfile] = useState<PublicProfile | null>(null);
   const [isBackupOpen, setIsBackupOpen] = useState(false);
   const [isEditNameOpen, setIsEditNameOpen] = useState(false);
   const [isLinkPasswordOpen, setIsLinkPasswordOpen] = useState(false);
@@ -303,6 +332,19 @@ export default function App() {
   // Auth listener + Firestore real-time subscription
   useEffect(() => {
     let unsubscribeAttendance: (() => void) | null = null;
+    let unsubscribeMyProfile: (() => void) | null = null;
+    let unsubscribeDirectory: (() => void) | null = null;
+
+    const cleanupProfileSubs = () => {
+      if (unsubscribeMyProfile) {
+        unsubscribeMyProfile();
+        unsubscribeMyProfile = null;
+      }
+      if (unsubscribeDirectory) {
+        unsubscribeDirectory();
+        unsubscribeDirectory = null;
+      }
+    };
 
     const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
       const runId = ++authRunIdRef.current;
@@ -311,12 +353,17 @@ export default function App() {
         unsubscribeAttendance();
         unsubscribeAttendance = null;
       }
+      cleanupProfileSubs();
 
       setUser(firebaseUser);
       setAuthReady(true);
 
       if (!firebaseUser) {
         setUserProfile(null);
+        setMyPublicProfile(null);
+        setPublicProfiles([]);
+        setIsDirectoryLoading(false);
+        setShowcaseProfile(null);
         setIsProfileLoading(false);
         setIsCloudSyncing(false);
         setRecords(loadAttendanceRecords());
@@ -329,6 +376,10 @@ export default function App() {
       // Firestore rules require request.auth.token.email_verified == true.
       if (!firebaseUser.emailVerified) {
         setUserProfile(null);
+        setMyPublicProfile(null);
+        setPublicProfiles([]);
+        setIsDirectoryLoading(false);
+        setShowcaseProfile(null);
         setIsProfileLoading(false);
         setIsCloudSyncing(false);
         return;
@@ -336,10 +387,11 @@ export default function App() {
 
       setIsProfileLoading(true);
       setIsCloudSyncing(true);
+      let loadedProfile: UserProfileData;
       try {
-        const profile = await ensureUserProfile(firebaseUser);
+        loadedProfile = await ensureUserProfile(firebaseUser);
         if (authRunIdRef.current !== runId) return;
-        setUserProfile(profile);
+        setUserProfile(loadedProfile);
         setIsProfileLoading(false);
       } catch {
         if (authRunIdRef.current !== runId) return;
@@ -350,6 +402,41 @@ export default function App() {
       }
 
       if (authRunIdRef.current !== runId) return;
+
+      const creatorFlag = isCreatorAccount(firebaseUser);
+      if (loadedProfile.profileCompleted) {
+        void syncPublicProfileOnLogin(
+          firebaseUser,
+          loadedProfile.displayName,
+          creatorFlag
+        ).catch(() => {
+          // Presence/public profile sync is non-blocking
+        });
+      }
+
+      unsubscribeMyProfile = subscribeMyPublicProfile(
+        firebaseUser.uid,
+        (nextPublicProfile) => {
+          if (authRunIdRef.current !== runId) return;
+          setMyPublicProfile(nextPublicProfile);
+        },
+        () => {
+          // Handled inside helper
+        }
+      );
+
+      setIsDirectoryLoading(true);
+      unsubscribeDirectory = subscribePublicDirectory(
+        (list) => {
+          if (authRunIdRef.current !== runId) return;
+          setPublicProfiles(list);
+          setIsDirectoryLoading(false);
+        },
+        () => {
+          if (authRunIdRef.current !== runId) return;
+          setIsDirectoryLoading(false);
+        }
+      );
 
       unsubscribeAttendance = subscribeUserAttendance(
         firebaseUser.uid,
@@ -395,8 +482,28 @@ export default function App() {
       authRunIdRef.current += 1;
       unsubscribeAuth();
       if (unsubscribeAttendance) unsubscribeAttendance();
+      cleanupProfileSubs();
     };
   }, [showToast, emailVerifiedTick]);
+
+  // Live presence heartbeat while user is active on the app
+  useEffect(() => {
+    if (!user || !user.emailVerified || !userProfile?.profileCompleted) return;
+
+    const pingPresence = () => {
+      if (document.visibilityState !== 'visible') return;
+      void touchPresenceHeartbeat(user.uid).catch(() => {
+        // Non-blocking heartbeat
+      });
+    };
+
+    const intervalId = window.setInterval(pingPresence, 120_000);
+    document.addEventListener('visibilitychange', pingPresence);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', pingPresence);
+    };
+  }, [user, userProfile?.profileCompleted]);
 
   // Keep localStorage synced when signed out
   useEffect(() => {
@@ -585,6 +692,9 @@ export default function App() {
       await signOut(auth);
       setGuestMode(false);
       setUserProfile(null);
+      setMyPublicProfile(null);
+      setPublicProfiles([]);
+      setShowcaseProfile(null);
       setIsLinkPasswordOpen(false);
       setActiveView('today');
       showToast('info', 'បានចាកចេញពីគណនី Gmail រួចរាល់។');
@@ -607,7 +717,39 @@ export default function App() {
             profileCompleted: true,
           }
     );
+    void syncPublicProfileOnLogin(user, savedName, isCreatorAccount(user)).catch(
+      () => {
+        // Non-blocking sync
+      }
+    );
     showToast('success', `សូមស្វាគមន៍ ${savedName}! គណនីរបស់អ្នករួចរាល់ហើយ។`);
+  };
+
+  const handleSaveCustomProfile = async (input: CustomProfileUpdateInput) => {
+    if (!user) return;
+    const savedName = await saveCustomPublicProfile(
+      user,
+      input,
+      isCreatorAccount(user)
+    );
+    const cleanPhoto = sanitizePhotoURL(input.photoURL);
+    setUserProfile((prev) =>
+      prev
+        ? {
+            ...prev,
+            displayName: savedName,
+            photoURL: cleanPhoto,
+            profileCompleted: true,
+          }
+        : {
+            uid: user.uid,
+            email: user.email || '',
+            displayName: savedName,
+            photoURL: cleanPhoto,
+            profileCompleted: true,
+          }
+    );
+    showToast('success', 'បានរក្សាទុកការតុបតែង Profile រួចរាល់!');
   };
 
   const todayRecord = useMemo(
@@ -762,14 +904,42 @@ export default function App() {
       isOpen: true,
       initialDate: defaultDate,
       initialType: 'work',
+      initialLeaveCategory: undefined,
+      initialNote: undefined,
     });
   };
+
+  const handleOpenAddEntryForDate = useCallback(
+    ({
+      date,
+      type,
+      leaveCategory,
+      note,
+    }: {
+      date: string;
+      type: RecordType;
+      leaveCategory?: LeaveCategory;
+      note?: string;
+    }) => {
+      setModalState({
+        isOpen: true,
+        initialDate: date,
+        initialType: type,
+        initialLeaveCategory: leaveCategory,
+        initialNote: note,
+        editingRecord: undefined,
+      });
+    },
+    []
+  );
 
   const handleOpenEditModal = (record: AttendanceRecord) => {
     setModalState({
       isOpen: true,
       initialDate: record.date,
       initialType: record.type,
+      initialLeaveCategory: undefined,
+      initialNote: undefined,
       editingRecord: record,
     });
   };
@@ -950,8 +1120,39 @@ export default function App() {
   };
 
   const accountOwner = user
-    ? userProfile?.displayName || user.displayName || user.email
+    ? myPublicProfile?.displayName ||
+      userProfile?.displayName ||
+      user.displayName ||
+      user.email
     : null;
+
+  const isCreator = isCreatorAccount(user);
+
+  const ownerPhotoURL = useMemo(() => {
+    if (!user) return null;
+    if (userProfile) {
+      return sanitizePhotoURL(userProfile.photoURL) || null;
+    }
+    return sanitizePhotoURL(user.photoURL) || null;
+  }, [user, userProfile]);
+
+  const onlineProfilesCount = useMemo(
+    () =>
+      publicProfiles.filter((item) => isProfileOnlineNow(item.lastSeenAtISO))
+        .length,
+    [publicProfiles]
+  );
+
+  const activeShowcaseProfile = useMemo(() => {
+    if (!showcaseProfile) return null;
+    if (myPublicProfile && myPublicProfile.uid === showcaseProfile.uid) {
+      return myPublicProfile;
+    }
+    return (
+      publicProfiles.find((item) => item.uid === showcaseProfile.uid) ||
+      showcaseProfile
+    );
+  }, [showcaseProfile, myPublicProfile, publicProfiles]);
 
   const hasPasswordLinked = Boolean(
     user?.providerData?.some((provider) => provider.providerId === 'password')
@@ -982,7 +1183,13 @@ export default function App() {
         return;
       }
 
-      if (modalState.isOpen || isBackupOpen || isEditNameOpen || isLinkPasswordOpen) {
+      if (
+        modalState.isOpen ||
+        isBackupOpen ||
+        isEditNameOpen ||
+        isLinkPasswordOpen ||
+        Boolean(showcaseProfile)
+      ) {
         return;
       }
 
@@ -1004,6 +1211,12 @@ export default function App() {
       } else if (key === '2') {
         e.preventDefault();
         handleSelectView('report');
+      } else if (key === '3') {
+        e.preventDefault();
+        handleSelectView('calendar');
+      } else if (key === '4') {
+        e.preventDefault();
+        handleSelectView('community');
       } else if (key === 'b') {
         e.preventDefault();
         setIsBackupOpen(true);
@@ -1103,8 +1316,11 @@ export default function App() {
           isDark={isDark}
           user={user}
           displayNameOverride={accountOwner}
+          ownerPhotoURL={ownerPhotoURL}
+          publicProfile={myPublicProfile}
           authReady={authReady}
           hasPasswordLinked={hasPasswordLinked}
+          isCreator={isCreator}
           onToggleTheme={handleToggleTheme}
           onSelectView={handleSelectView}
           onOpenBackup={() => setIsBackupOpen(true)}
@@ -1165,7 +1381,44 @@ export default function App() {
           {/* Desktop & Tablet Workspace (2-column split on xl screens) */}
           <div className="hidden md:block space-y-6">
             <AnimatePresence mode="wait">
-              {activeView === 'report' ? (
+              {activeView === 'calendar' ? (
+                <motion.div
+                  key="desktop-calendar"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <KhmerHolidayCalendarView
+                    records={records}
+                    selectedMonth={selectedMonth}
+                    todayISO={todayISO}
+                    onChangeMonth={setSelectedMonth}
+                    onOpenAddEntryForDate={handleOpenAddEntryForDate}
+                    onEditEntry={handleOpenEditModal}
+                  />
+                </motion.div>
+              ) : activeView === 'community' ? (
+                <motion.div
+                  key="desktop-community"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <CommunityProfilesView
+                    isAuthenticated={Boolean(user && user.emailVerified)}
+                    currentUid={user?.uid ?? null}
+                    ownerPhotoURL={ownerPhotoURL}
+                    myPublicProfile={myPublicProfile}
+                    profiles={publicProfiles}
+                    isLoading={isDirectoryLoading}
+                    onSelectProfile={setShowcaseProfile}
+                    onOpenCustomizeProfile={() => setIsEditNameOpen(true)}
+                    onSignIn={handleSignIn}
+                  />
+                </motion.div>
+              ) : activeView === 'report' ? (
                 <motion.div
                   key="desktop-report"
                   initial={{ opacity: 0, y: 6 }}
@@ -1280,6 +1533,25 @@ export default function App() {
                 </motion.div>
               )}
 
+              {activeView === 'calendar' && (
+                <motion.div
+                  key="mobile-calendar"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <KhmerHolidayCalendarView
+                    records={records}
+                    selectedMonth={selectedMonth}
+                    todayISO={todayISO}
+                    onChangeMonth={setSelectedMonth}
+                    onOpenAddEntryForDate={handleOpenAddEntryForDate}
+                    onEditEntry={handleOpenEditModal}
+                  />
+                </motion.div>
+              )}
+
               {activeView === 'report' && (
                 <motion.div
                   key="mobile-report"
@@ -1303,6 +1575,28 @@ export default function App() {
                 </motion.div>
               )}
 
+              {activeView === 'community' && (
+                <motion.div
+                  key="mobile-community"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <CommunityProfilesView
+                    isAuthenticated={Boolean(user && user.emailVerified)}
+                    currentUid={user?.uid ?? null}
+                    ownerPhotoURL={ownerPhotoURL}
+                    myPublicProfile={myPublicProfile}
+                    profiles={publicProfiles}
+                    isLoading={isDirectoryLoading}
+                    onSelectProfile={setShowcaseProfile}
+                    onOpenCustomizeProfile={() => setIsEditNameOpen(true)}
+                    onSignIn={handleSignIn}
+                  />
+                </motion.div>
+              )}
+
               {activeView === 'account' && (
                 <motion.div
                   key="mobile-account"
@@ -1314,16 +1608,24 @@ export default function App() {
                   <MobileAccountView
                     user={user}
                     displayNameOverride={accountOwner}
+                    ownerPhotoURL={ownerPhotoURL}
+                    publicProfile={myPublicProfile}
+                    onlineCount={onlineProfilesCount}
                     authReady={authReady}
                     isDark={isDark}
                     recordsCount={records.length}
                     selectedMonth={selectedMonth}
                     hasPasswordLinked={hasPasswordLinked}
+                    isCreator={isCreator}
                     onSignIn={handleSignIn}
                     onOpenPasswordSignIn={() => setGuestMode(false)}
                     onOpenLinkPassword={() => setIsLinkPasswordOpen(true)}
                     onSignOut={handleSignOut}
                     onOpenEditName={() => setIsEditNameOpen(true)}
+                    onOpenCommunity={() => handleSelectView('community')}
+                    onViewOwnShowcase={() =>
+                      myPublicProfile && setShowcaseProfile(myPublicProfile)
+                    }
                     onToggleTheme={handleToggleTheme}
                     onExportCsv={handleExportCsv}
                     onOpenBackup={() => setIsBackupOpen(true)}
@@ -1347,12 +1649,16 @@ export default function App() {
           isOpen={modalState.isOpen}
           initialDate={modalState.initialDate}
           initialType={modalState.initialType}
+          initialLeaveCategory={modalState.initialLeaveCategory}
+          initialNote={modalState.initialNote}
           existingRecord={modalState.editingRecord}
           allRecords={records}
           onClose={() =>
             setModalState((prev) => ({
               ...prev,
               isOpen: false,
+              initialLeaveCategory: undefined,
+              initialNote: undefined,
               editingRecord: undefined,
             }))
           }
@@ -1368,11 +1674,23 @@ export default function App() {
           onShowToast={showToast}
         />
 
-        <EditNameModal
+        <CustomProfileModal
           isOpen={isEditNameOpen}
+          isCreator={isCreator}
+          ownerPhotoURL={ownerPhotoURL}
+          googlePhotoURL={user?.photoURL}
           currentName={accountOwner || ''}
+          publicProfile={myPublicProfile}
           onClose={() => setIsEditNameOpen(false)}
-          onSaveName={handleSaveRealName}
+          onSaveProfile={handleSaveCustomProfile}
+        />
+
+        <ProfileShowcaseModal
+          profile={activeShowcaseProfile}
+          currentUid={user?.uid ?? null}
+          ownerPhotoURL={ownerPhotoURL}
+          onClose={() => setShowcaseProfile(null)}
+          onEditOwnProfile={() => setIsEditNameOpen(true)}
         />
 
         <LinkPasswordModal

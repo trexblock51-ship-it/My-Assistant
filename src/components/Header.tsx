@@ -1,7 +1,18 @@
 import type { User } from 'firebase/auth';
-import { Download, Keyboard, KeyRound, LogIn, LogOut, Moon, Sun } from 'lucide-react';
+import {
+  Download,
+  Keyboard,
+  KeyRound,
+  LogIn,
+  LogOut,
+  Moon,
+  Sun,
+  Users,
+} from 'lucide-react';
 import { motion } from 'motion/react';
 import type { AppView } from '../types/attendance';
+import type { PublicProfile } from '../types/profile';
+import { ProfileAvatar } from './ProfileAvatar';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
@@ -9,8 +20,11 @@ interface HeaderProps {
   isDark: boolean;
   user: User | null;
   displayNameOverride?: string | null;
+  ownerPhotoURL?: string | null;
+  publicProfile?: PublicProfile | null;
   authReady: boolean;
   hasPasswordLinked?: boolean;
+  isCreator?: boolean;
   onToggleTheme: () => void;
   onSelectView: (view: AppView) => void;
   onOpenBackup: () => void;
@@ -27,8 +41,11 @@ export function Header({
   isDark,
   user,
   displayNameOverride,
+  ownerPhotoURL,
+  publicProfile,
   authReady,
   hasPasswordLinked = false,
+  isCreator = false,
   onToggleTheme,
   onSelectView,
   onOpenBackup,
@@ -39,8 +56,18 @@ export function Header({
   onSignIn,
   onSignOut,
 }: HeaderProps) {
-  const userLabel = displayNameOverride || user?.displayName || user?.email || '';
+  const userLabel =
+    publicProfile?.displayName ||
+    displayNameOverride ||
+    user?.displayName ||
+    user?.email ||
+    '';
+  const effectivePhotoURL =
+    ownerPhotoURL !== undefined ? ownerPhotoURL : user?.photoURL || null;
   const isReportView = activeView === 'report';
+  const isCalendarView = activeView === 'calendar';
+  const isCommunityView = activeView === 'community';
+  const isHomeView = !isReportView && !isCalendarView && !isCommunityView;
 
   return (
     <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors duration-200">
@@ -61,13 +88,31 @@ export function Header({
             type="button"
             onClick={() => onSelectView('today')}
             className={`relative py-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-              !isReportView
+              isHomeView
                 ? 'text-slate-900 dark:text-slate-100'
                 : 'hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             <span>ទំព័រដើម</span>
-            {!isReportView && (
+            {isHomeView && (
+              <motion.span
+                layoutId="desktop-nav-underline"
+                transition={{ type: 'spring', stiffness: 520, damping: 38 }}
+                className="absolute left-0 right-0 bottom-0 h-0.5 bg-blue-700 dark:bg-blue-400 rounded-full"
+              />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectView('calendar')}
+            className={`relative py-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+              isCalendarView
+                ? 'text-slate-900 dark:text-slate-100'
+                : 'hover:text-slate-900 dark:hover:text-slate-100'
+            }`}
+          >
+            <span>ប្រតិទិន</span>
+            {isCalendarView && (
               <motion.span
                 layoutId="desktop-nav-underline"
                 transition={{ type: 'spring', stiffness: 520, damping: 38 }}
@@ -95,6 +140,24 @@ export function Header({
           </button>
           <button
             type="button"
+            onClick={() => onSelectView('community')}
+            className={`relative py-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+              isCommunityView
+                ? 'text-slate-900 dark:text-slate-100'
+                : 'hover:text-slate-900 dark:hover:text-slate-100'
+            }`}
+          >
+            <span>សហគមន៍</span>
+            {isCommunityView && (
+              <motion.span
+                layoutId="desktop-nav-underline"
+                transition={{ type: 'spring', stiffness: 520, damping: 38 }}
+                className="absolute left-0 right-0 bottom-0 h-0.5 bg-blue-700 dark:bg-blue-400 rounded-full"
+              />
+            )}
+          </button>
+          <button
+            type="button"
             onClick={onOpenBackup}
             className="py-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer hover:text-slate-900 dark:hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
@@ -108,43 +171,49 @@ export function Header({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  onClick={() => onSelectView('community')}
+                  aria-label="Hort Chou Jewelry — Designer community"
+                  title="Hort Chou Jewelry — Designer community"
+                  className={`md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors shrink-0 cursor-pointer ${
+                    isCommunityView
+                      ? 'border-blue-600 dark:border-blue-400 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'
+                      : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  <Users className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => onSelectView('account')}
                   className="md:hidden flex items-center gap-1.5 pr-1 text-xs sm:text-sm text-slate-700 dark:text-slate-200 max-w-[105px] sm:max-w-[155px] min-h-[40px] cursor-pointer"
                   title={user.email || userLabel}
                 >
-                  {user.photoURL ? (
-                    <img
-                      src={user.photoURL}
-                      alt={userLabel}
-                      referrerPolicy="no-referrer"
-                      className="w-7 h-7 rounded-full border border-slate-200 dark:border-slate-700 shrink-0 object-cover"
-                    />
-                  ) : (
-                    <span className="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 flex items-center justify-center font-semibold shrink-0">
-                      {userLabel.charAt(0).toUpperCase()}
-                    </span>
-                  )}
+                  <ProfileAvatar
+                    photoURL={effectivePhotoURL}
+                    label={userLabel}
+                    size="sm"
+                    isCreator={isCreator}
+                    frame={publicProfile?.avatarFrame}
+                    sticker={publicProfile?.avatarSticker}
+                  />
                   <span className="truncate font-medium">{userLabel}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={onOpenEditName}
-                  className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-[13px] max-w-[190px] transition-colors cursor-pointer text-slate-700 dark:text-slate-200"
-                  title={`កែប្រែឈ្មោះពិត (${user.email || userLabel})`}
+                  className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-[13px] max-w-[205px] transition-colors cursor-pointer text-slate-700 dark:text-slate-200"
+                  title={`កំណត់រចនាបទ Profile (${user.email || userLabel})`}
                 >
-                  {user.photoURL ? (
-                    <img
-                      src={user.photoURL}
-                      alt={userLabel}
-                      referrerPolicy="no-referrer"
-                      className="w-7 h-7 rounded-full border border-slate-200 dark:border-slate-700 shrink-0 object-cover"
-                    />
-                  ) : (
-                    <span className="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 flex items-center justify-center font-semibold shrink-0">
-                      {userLabel.charAt(0).toUpperCase()}
-                    </span>
-                  )}
+                  <ProfileAvatar
+                    photoURL={effectivePhotoURL}
+                    label={userLabel}
+                    size="sm"
+                    isCreator={isCreator}
+                    frame={publicProfile?.avatarFrame}
+                    sticker={publicProfile?.avatarSticker}
+                  />
                   <span className="truncate font-medium">{userLabel}</span>
                 </button>
 

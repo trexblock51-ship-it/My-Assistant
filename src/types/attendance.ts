@@ -31,7 +31,13 @@ export interface DepartureEvaluation {
 
 export type FilterStatus = 'all' | 'late' | 'overtime' | 'leave';
 
-export type AppView = 'today' | 'history' | 'report' | 'account';
+export type AppView =
+  | 'today'
+  | 'history'
+  | 'calendar'
+  | 'report'
+  | 'community'
+  | 'account';
 
 export interface MonthlySummary {
   monthKey: string;

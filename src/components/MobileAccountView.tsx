@@ -10,24 +10,35 @@ import {
   LogOut,
   Moon,
   Pencil,
+  Sparkles,
   Sun,
+  Users,
 } from 'lucide-react';
+import type { PublicProfile } from '../types/profile';
+import { CREATOR_BANNER_GIF_URL } from '../utils/creator';
 import { APP_VERSION, formatKhmerMonthYear } from '../utils/time';
+import { ProfileAvatar } from './ProfileAvatar';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface MobileAccountViewProps {
   user: User | null;
   displayNameOverride?: string | null;
+  ownerPhotoURL?: string | null;
+  publicProfile?: PublicProfile | null;
+  onlineCount?: number;
   authReady: boolean;
   isDark: boolean;
   recordsCount: number;
   selectedMonth: string;
   hasPasswordLinked?: boolean;
+  isCreator?: boolean;
   onSignIn: () => void;
   onOpenPasswordSignIn?: () => void;
   onOpenLinkPassword?: () => void;
   onSignOut: () => void;
   onOpenEditName: () => void;
+  onOpenCommunity?: () => void;
+  onViewOwnShowcase?: () => void;
   onToggleTheme: () => void;
   onExportCsv: () => void;
   onOpenBackup: () => void;
@@ -36,22 +47,33 @@ interface MobileAccountViewProps {
 export function MobileAccountView({
   user,
   displayNameOverride,
+  ownerPhotoURL,
+  publicProfile,
   authReady,
   isDark,
   recordsCount,
   selectedMonth,
   hasPasswordLinked = false,
+  isCreator = false,
   onSignIn,
   onOpenPasswordSignIn,
   onOpenLinkPassword,
   onSignOut,
   onOpenEditName,
+  onOpenCommunity,
+  onViewOwnShowcase,
   onToggleTheme,
   onExportCsv,
   onOpenBackup,
 }: MobileAccountViewProps) {
   const userLabel =
-    displayNameOverride || user?.displayName || user?.email || 'គណនី Google';
+    publicProfile?.displayName ||
+    displayNameOverride ||
+    user?.displayName ||
+    user?.email ||
+    'គណនី Google';
+  const effectivePhotoURL =
+    ownerPhotoURL !== undefined ? ownerPhotoURL : user?.photoURL || null;
 
   return (
     <section
@@ -59,26 +81,50 @@ export function MobileAccountView({
       className="md:hidden space-y-4"
     >
       {/* Account Status Card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 transition-colors duration-200">
+      <div className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 transition-colors duration-200">
         {authReady && user ? (
           <>
-            <div className="flex items-center gap-3.5">
-              {user.photoURL ? (
+            {isCreator && (
+              <div className="relative -mx-5 -mt-5 mb-1 h-24 overflow-hidden bg-slate-950">
                 <img
-                  src={user.photoURL}
-                  alt={userLabel}
+                  src={CREATOR_BANNER_GIF_URL}
+                  alt=""
+                  aria-hidden="true"
                   referrerPolicy="no-referrer"
-                  className="w-12 h-12 rounded-full border border-slate-200 dark:border-slate-700 shrink-0 object-cover"
+                  className="absolute inset-0 w-full h-full object-cover object-center"
                 />
-              ) : (
-                <span className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 flex items-center justify-center text-lg font-semibold shrink-0">
-                  {userLabel.charAt(0).toUpperCase()}
-                </span>
-              )}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-card-sheen"
+                />
+              </div>
+            )}
+            <div
+              className={`relative z-10 flex items-center gap-3.5 ${
+                isCreator ? '-mt-9' : ''
+              }`}
+            >
+              <ProfileAvatar
+                photoURL={effectivePhotoURL}
+                label={userLabel}
+                size="lg"
+                isCreator={isCreator}
+                frame={publicProfile?.avatarFrame}
+                sticker={publicProfile?.avatarSticker}
+              />
               <div className="min-w-0 flex-1">
                 <div className="font-display font-semibold text-base text-slate-900 dark:text-slate-100 truncate">
                   {userLabel}
                 </div>
+                {publicProfile?.department && (
+                  <div className="text-xs text-slate-600 dark:text-slate-300 truncate">
+                    {publicProfile.department}
+                  </div>
+                )}
                 {user.email && (
                   <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
                     {user.email}
@@ -86,17 +132,43 @@ export function MobileAccountView({
                 )}
                 <div className="inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400 font-medium mt-1">
                   <Cloud className="w-3.5 h-3.5 shrink-0" />
-                  <span>កំពុង Sync ទិន្នន័យលើ Cloud</span>
+                  <span>ACTIVE</span>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onOpenEditName}
-                aria-label="កែប្រែឈ្មោះពិត"
+                aria-label="កំណត់រចនាបទ Profile"
                 className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
               >
                 <Pencil className="w-4 h-4" />
               </button>
+            </div>
+
+            {publicProfile?.bio && (
+              <p className="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 rounded-xl px-3.5 py-2.5 leading-relaxed">
+                {publicProfile.bio}
+              </p>
+            )}
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={onOpenEditName}
+                className="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-xl transition-colors cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span>កែប្រែ Profile</span>
+              </button>
+              {onViewOwnShowcase && publicProfile && (
+                <button
+                  type="button"
+                  onClick={onViewOwnShowcase}
+                  className="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
+                >
+                  <span>មើល Profile ខ្ញុំ</span>
+                </button>
+              )}
             </div>
 
             <button
@@ -153,6 +225,29 @@ export function MobileAccountView({
 
       {/* Tools & Settings Rows */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden transition-colors duration-200">
+        {authReady && user && onOpenCommunity && (
+          <button
+            type="button"
+            onClick={onOpenCommunity}
+            className="w-full min-h-[60px] px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0">
+                <Users className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                  Hort Chou Jewelry
+                </div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">
+                  Designer community
+                </div>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
+          </button>
+        )}
+
         {authReady && user && user.email && (
           hasPasswordLinked ? (
             <div className="w-full min-h-[60px] px-5 py-3.5 flex items-center justify-between gap-4 text-left">
@@ -162,10 +257,7 @@ export function MobileAccountView({
                 </div>
                 <div>
                   <div className="text-sm font-medium text-slate-900 dark:text-slate-100">
-                    ពាក្យសម្ងាត់ Login គ្រប់ Device
-                  </div>
-                  <div className="text-xs text-emerald-700 dark:text-emerald-400">
-                    បានភ្ជាប់រួចរាល់ — អាចចូលលើ iPhone / Brave បាន
+                    បង្កើត ពាក្យសម្ងាត់ Login
                   </div>
                 </div>
               </div>

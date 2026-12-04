@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Authenticated user profile isolating personal identity details per user.",
+      "description": "Private authenticated user profile isolating PII details per user.",
       "type": "object",
       "properties": {
         "uid": {
@@ -55,6 +55,138 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publicly visible customized user profile card and online presence without any PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Public display name."
+        },
+        "photoURL": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 512,
+          "pattern": "^(|https?://.*|/assets/aistudio/[a-zA-Z0-9_\\-\\.]+)$",
+          "description": "Public avatar image/GIF URL or empty for stylized monogram."
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 180,
+          "description": "Short personal bio or status motto."
+        },
+        "department": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Optional role or department label."
+        },
+        "accentTheme": {
+          "type": "string",
+          "enum": ["blue", "emerald", "indigo", "rose", "amber", "gold"],
+          "description": "Profile theme color ('gold' reserved for verified creator)."
+        },
+        "avatarFrame": {
+          "type": "string",
+          "enum": ["classic", "ocean", "emerald", "royal", "creator_aurora"],
+          "description": "Profile avatar frame style ('creator_aurora' reserved for verified creator)."
+        },
+        "avatarSticker": {
+          "type": "string",
+          "enum": ["none", "spark", "leaf", "star", "briefcase", "crown"],
+          "description": "Profile avatar emblem ('crown' reserved for verified creator)."
+        },
+        "creatorBadgeText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60,
+          "description": "Exclusive custom spotlight title editable only by verified creator."
+        },
+        "isCreator": {
+          "type": "boolean",
+          "description": "True only for the verified creator account."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the user opted in to appear in the online community directory."
+        },
+        "presenceStatus": {
+          "type": "string",
+          "enum": ["online", "busy", "away"],
+          "description": "User selectable online availability indicator."
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the user's latest online heartbeat."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when public profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when public profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "photoURL",
+        "bio",
+        "department",
+        "accentTheme",
+        "avatarFrame",
+        "avatarSticker",
+        "creatorBadgeText",
+        "isCreator",
+        "isPublic",
+        "presenceStatus",
+        "lastSeenAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProfileLike": {
+      "title": "ProfileLike",
+      "description": "Appreciation/star reaction from a verified user on a public profile.",
+      "type": "object",
+      "properties": {
+        "targetUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Target profile UID."
+        },
+        "reactorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user giving appreciation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when reaction was added."
+        }
+      },
+      "required": ["targetUid", "reactorUid", "createdAt"]
     },
     "AttendanceEntry": {
       "title": "AttendanceEntry",
@@ -151,6 +283,14 @@
     "/users/{userId}/attendance/{dateId}": {
       "schema": { "$ref": "#/entities/AttendanceEntry" },
       "description": "Per-user daily attendance log entries keyed by YYYY-MM-DD."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Publicly visible customized profile card and live online presence without PII."
+    },
+    "/publicProfiles/{targetUid}/likes/{reactorUid}": {
+      "schema": { "$ref": "#/entities/ProfileLike" },
+      "description": "User appreciation reactions on public profiles."
     }
   }
 }

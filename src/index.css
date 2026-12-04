@@ -77,6 +77,91 @@
   will-change: transform, opacity;
 }
 
+@keyframes creatorOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes creatorHalo {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.42;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.78;
+  }
+}
+
+.animate-creator-orbit {
+  animation: creatorOrbit 5.5s linear infinite;
+  will-change: transform;
+}
+
+.animate-creator-halo {
+  animation: creatorHalo 3.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes auroraShift {
+  0%, 100% {
+    transform: translate3d(-12%, -4%, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(12%, 4%, 0) scale(1.12);
+    opacity: 0.96;
+  }
+}
+
+@keyframes cardSheen {
+  0% {
+    transform: translate3d(-150%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.36;
+  }
+  42% {
+    transform: translate3d(260%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    transform: scale(0.65) rotate(0deg);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.15) rotate(28deg);
+    opacity: 1;
+  }
+}
+
+.animate-aurora-shift {
+  animation: auroraShift 6.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-card-sheen {
+  animation: cardSheen 4.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-star-twinkle {
+  animation: starTwinkle 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

@@ -24,6 +24,14 @@ const SHORTCUT_ITEMS: { keys: string[]; description: string }[] = [
     description: 'ទៅកាន់របាយការណ៍ប្រចាំខែ',
   },
   {
+    keys: ['3'],
+    description: 'ទៅកាន់ប្រតិទិន',
+  },
+  {
+    keys: ['4'],
+    description: 'ទៅកាន់ Hort Chou Jewelry (Designer community)',
+  },
+  {
     keys: ['D'],
     description: 'ប្តូរផ្ទៃភ្លឺ / ងងឹត (Light / Dark)',
   },
