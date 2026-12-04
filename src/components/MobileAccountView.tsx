@@ -81,7 +81,30 @@ export function MobileAccountView({
       className="md:hidden space-y-4"
     >
       {/* Account Status Card */}
-      <div className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 transition-colors duration-200">
+      <div
+        className={`relative overflow-hidden rounded-2xl transition-colors duration-200 ${
+          authReady && user && isCreator
+            ? 'p-[1.5px] bg-amber-300/60 dark:bg-indigo-500/40 shadow-md shadow-amber-500/15 dark:shadow-indigo-500/20'
+            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4'
+        }`}
+      >
+        {authReady && user && isCreator && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[-140%] animate-perimeter-orbit-slow"
+            style={{
+              background:
+                'conic-gradient(from 0deg, transparent 0deg, rgba(245, 158, 11, 0.95) 26deg, rgba(254, 243, 199, 1) 48deg, rgba(56, 189, 248, 0.9) 78deg, transparent 125deg, transparent 180deg, rgba(56, 189, 248, 0.78) 210deg, rgba(251, 191, 36, 0.95) 246deg, rgba(254, 243, 199, 1) 268deg, transparent 315deg)',
+            }}
+          />
+        )}
+        <div
+          className={
+            authReady && user && isCreator
+              ? 'relative z-10 bg-white dark:bg-slate-900 rounded-[calc(1rem-1.5px)] p-5 space-y-4 overflow-hidden'
+              : 'contents'
+          }
+        >
         {authReady && user ? (
           <>
             {isCreator && (
@@ -101,6 +124,20 @@ export function MobileAccountView({
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-card-sheen"
                 />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-2 left-[24%] w-1.5 h-1.5 rounded-full bg-amber-200 shadow-[0_0_6px_rgba(251,191,36,0.9)] animate-floating-mote"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-3 left-[54%] w-1 h-1 rounded-full bg-sky-200 shadow-[0_0_6px_rgba(56,189,248,0.9)] animate-floating-mote"
+                  style={{ animationDelay: '-1.3s' }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-2 right-[20%] w-1.5 h-1.5 rounded-full bg-yellow-100 shadow-[0_0_6px_rgba(254,243,199,0.9)] animate-floating-mote"
+                  style={{ animationDelay: '-2.5s' }}
+                />
               </div>
             )}
             <div
@@ -117,7 +154,13 @@ export function MobileAccountView({
                 sticker={publicProfile?.avatarSticker}
               />
               <div className="min-w-0 flex-1">
-                <div className="font-display font-semibold text-base text-slate-900 dark:text-slate-100 truncate">
+                <div
+                  className={`font-display font-bold text-base truncate ${
+                    isCreator
+                      ? 'text-luxury-gold'
+                      : 'text-slate-900 dark:text-slate-100'
+                  }`}
+                >
                   {userLabel}
                 </div>
                 {publicProfile?.department && (
@@ -221,6 +264,7 @@ export function MobileAccountView({
             </div>
           </>
         )}
+        </div>
       </div>
 
       {/* Tools & Settings Rows */}

@@ -71,7 +71,7 @@ import {
   syncPublicProfileOnLogin,
   touchPresenceHeartbeat,
 } from './utils/firestoreProfiles';
-import { copyCurrentPageUrl, isInAppBrowser, isIOSDevice } from './utils/browserEnv';
+import { isInAppBrowser, isIOSDevice } from './utils/browserEnv';
 import {
   exportMonthToCsv,
   loadAttendanceRecords,
@@ -678,15 +678,6 @@ export default function App() {
     return false;
   };
 
-  const handleCopyAppLink = async () => {
-    const copied = await copyCurrentPageUrl();
-    if (copied) {
-      showToast('success', 'បានចម្លងតំណរួចរាល់ — សូមយកទៅ Paste បើកក្នុង Safari!');
-    } else {
-      showToast('error', 'មិនអាចចម្លងតំណបានទេ សូមចម្លងពីរបារខាងលើ Browser។');
-    }
-  };
-
   const handleSignOut = async () => {
     try {
       await signOut(auth);
@@ -1269,7 +1260,6 @@ export default function App() {
           onEmailSignIn={handleEmailSignIn}
           onEmailSignUp={handleEmailSignUp}
           onResetPassword={handleResetPassword}
-          onCopyAppLink={handleCopyAppLink}
           onContinueWithoutLogin={() => {
             setSignInError(null);
             setGuestMode(true);

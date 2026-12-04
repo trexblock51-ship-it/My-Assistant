@@ -197,7 +197,13 @@ export function Header({
                     frame={publicProfile?.avatarFrame}
                     sticker={publicProfile?.avatarSticker}
                   />
-                  <span className="truncate font-medium">{userLabel}</span>
+                  <span
+                    className={`truncate ${
+                      isCreator ? 'font-semibold text-luxury-gold' : 'font-medium'
+                    }`}
+                  >
+                    {userLabel}
+                  </span>
                 </button>
 
                 <button
@@ -214,7 +220,13 @@ export function Header({
                     frame={publicProfile?.avatarFrame}
                     sticker={publicProfile?.avatarSticker}
                   />
-                  <span className="truncate font-medium">{userLabel}</span>
+                  <span
+                    className={`truncate ${
+                      isCreator ? 'font-semibold text-luxury-gold' : 'font-medium'
+                    }`}
+                  >
+                    {userLabel}
+                  </span>
                 </button>
 
                 {user.email && !hasPasswordLinked && onOpenLinkPassword && (

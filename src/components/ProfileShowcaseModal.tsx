@@ -114,10 +114,33 @@ export function ProfileShowcaseModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md max-h-[88dvh] flex flex-col shadow-xl overflow-hidden overscroll-contain animate-sheet-up">
+      <div
+        className={`relative w-full sm:max-w-md max-h-[88dvh] rounded-t-3xl sm:rounded-2xl shadow-xl overflow-hidden animate-sheet-up ${
+          profile.isCreator
+            ? 'p-[1.5px] bg-amber-300/60 dark:bg-indigo-500/40'
+            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col overscroll-contain'
+        }`}
+      >
+        {profile.isCreator && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[-140%] animate-perimeter-orbit-slow"
+            style={{
+              background:
+                'conic-gradient(from 0deg, transparent 0deg, rgba(245, 158, 11, 0.95) 26deg, rgba(254, 243, 199, 1) 48deg, rgba(56, 189, 248, 0.9) 78deg, transparent 125deg, transparent 180deg, rgba(56, 189, 248, 0.78) 210deg, rgba(251, 191, 36, 0.95) 246deg, rgba(254, 243, 199, 1) 268deg, transparent 315deg)',
+            }}
+          />
+        )}
+        <div
+          className={
+            profile.isCreator
+              ? 'relative z-10 w-full bg-white dark:bg-slate-900 rounded-t-[calc(1.5rem-1.5px)] sm:rounded-[calc(1rem-1.5px)] max-h-[calc(88dvh-3px)] flex flex-col overflow-hidden overscroll-contain'
+              : 'contents'
+          }
+        >
         {/* Top Accent Banner */}
         <div
-          className={`relative overflow-hidden bg-gradient-to-br ${
+          className={`relative overflow-hidden bg-gradient-to-br shrink-0 ${
             profile.isCreator ? 'h-32 sm:h-36 bg-slate-950' : 'h-24'
           } ${
             BANNER_CLASSES[profile.accentTheme] || BANNER_CLASSES.blue
@@ -143,6 +166,25 @@ export function ProfileShowcaseModal({
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-card-sheen"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-3 left-[24%] w-1.5 h-1.5 rounded-full bg-amber-200 shadow-[0_0_7px_rgba(251,191,36,0.95)] animate-floating-mote"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-5 left-[48%] w-1 h-1 rounded-full bg-sky-200 shadow-[0_0_6px_rgba(56,189,248,0.9)] animate-floating-mote"
+                style={{ animationDelay: '-1.1s' }}
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-4 right-[28%] w-1.5 h-1.5 rounded-full bg-yellow-100 shadow-[0_0_7px_rgba(254,243,199,0.95)] animate-floating-mote"
+                style={{ animationDelay: '-2.3s' }}
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-2 right-[14%] w-1 h-1 rounded-full bg-amber-300 shadow-[0_0_6px_rgba(251,191,36,0.9)] animate-floating-mote"
+                style={{ animationDelay: '-3.1s' }}
               />
               <svg
                 aria-hidden="true"
@@ -237,7 +279,11 @@ export function ProfileShowcaseModal({
           <div className="space-y-1">
             <h2
               id="profile-showcase-title"
-              className="text-xl font-display font-bold text-slate-900 dark:text-slate-100"
+              className={`text-xl font-display font-bold ${
+                profile.isCreator
+                  ? 'text-luxury-gold'
+                  : 'text-slate-900 dark:text-slate-100'
+              }`}
             >
               {profile.displayName}
             </h2>
@@ -274,6 +320,7 @@ export function ProfileShowcaseModal({
               ? profile.bio
               : 'មិនទាន់មានពាក្យណែនាំខ្លួនទេ។'}
           </div>
+        </div>
         </div>
       </div>
     </div>

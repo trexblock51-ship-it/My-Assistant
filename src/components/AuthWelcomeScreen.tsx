@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Copy,
   Eye,
   EyeOff,
   KeyRound,
@@ -13,7 +12,6 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { isInAppBrowser, isIOSDevice } from '../utils/browserEnv';
-import { formatTime12h, LUNCH_END_TIME, LUNCH_START_TIME, WORK_END_TIME, WORK_START_TIME } from '../utils/time';
 
 type PasswordAuthMode = 'signin' | 'signup' | 'reset';
 
@@ -27,7 +25,6 @@ interface AuthWelcomeScreenProps {
   onEmailSignIn: (email: string, password: string) => Promise<void>;
   onEmailSignUp: (email: string, password: string) => Promise<void>;
   onResetPassword: (email: string) => Promise<void>;
-  onCopyAppLink: () => void;
   onContinueWithoutLogin: () => void;
 }
 
@@ -41,7 +38,6 @@ export function AuthWelcomeScreen({
   onEmailSignIn,
   onEmailSignUp,
   onResetPassword,
-  onCopyAppLink,
   onContinueWithoutLogin,
 }: AuthWelcomeScreenProps) {
   const showIOSTip = isIOSDevice() || isInAppBrowser();
@@ -122,12 +118,30 @@ export function AuthWelcomeScreen({
       </header>
 
       <main className="flex-1 flex items-center justify-center px-4 py-6 sm:py-10">
-        <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 transition-colors duration-200">
-          <div className="text-center sm:text-left">
-            <h1 className="text-2xl sm:text-[26px] font-display font-bold text-slate-900 dark:text-slate-50 leading-snug">
-              ចូលប្រើដោយគណនី Gmail
-            </h1>
-          </div>
+        <div className="relative w-full max-w-md">
+          {/* Soft Luxury Gold & Ocean Blue ambient outer glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-2 rounded-[28px] bg-gradient-to-tr from-amber-400/20 via-sky-500/20 to-blue-600/20 dark:from-amber-400/25 dark:via-sky-400/20 dark:to-indigo-500/25 blur-xl opacity-85"
+          />
+
+          {/* Animated running perimeter light track */}
+          <div className="relative rounded-3xl p-[1.5px] overflow-hidden bg-slate-200/80 dark:bg-slate-800/80 shadow-xl shadow-slate-900/5 dark:shadow-black/45">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-[-140%] animate-perimeter-orbit"
+              style={{
+                background:
+                  'conic-gradient(from 0deg, transparent 0deg, rgba(217, 119, 6, 0.9) 24deg, rgba(254, 243, 199, 1) 46deg, rgba(56, 189, 248, 0.95) 76deg, rgba(2, 132, 199, 0.85) 104deg, transparent 145deg, transparent 180deg, rgba(56, 189, 248, 0.78) 210deg, rgba(251, 191, 36, 0.95) 246deg, rgba(254, 243, 199, 1) 268deg, transparent 315deg)',
+              }}
+            />
+
+            <div className="relative z-10 w-full bg-white dark:bg-slate-900 rounded-[calc(1.5rem-1.5px)] p-6 sm:p-8 space-y-6 transition-colors duration-200">
+              <div className="text-center sm:text-left">
+                <h1 className="text-2xl sm:text-[26px] font-display font-bold text-slate-900 dark:text-slate-50 leading-snug">
+                  ចូលប្រើដោយគណនី Gmail
+                </h1>
+              </div>
 
           {localRecordsCount > 0 && (
             <div className="flex items-start gap-2.5 px-3.5 py-3 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200/70 dark:border-blue-900/60 text-xs sm:text-[13px] text-blue-900 dark:text-blue-200 leading-relaxed">
@@ -346,23 +360,6 @@ export function AuthWelcomeScreen({
               </div>
             )}
 
-            {showIOSTip && (
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-800 space-y-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                <p>
-                  <strong className="text-slate-900 dark:text-slate-100">សម្រាប់ iPhone / Brave៖</strong>{' '}
-                  បើប៊ូតុង Google បង្ហាញ «missing initial state» អ្នកអាចចូលដោយ <strong>Gmail + ពាក្យសម្ងាត់</strong> ខាងលើ ឬបិទ Brave Shields / ចម្លងតំណបើកក្នុង <strong>Safari</strong>។
-                </p>
-                <button
-                  type="button"
-                  onClick={onCopyAppLink}
-                  className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-blue-700 dark:text-blue-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
-                >
-                  <Copy className="w-3.5 h-3.5 shrink-0" />
-                  <span>ចម្លងតំណដើម្បីបើកក្នុង Safari</span>
-                </button>
-              </div>
-            )}
-
             <button
               type="button"
               onClick={onContinueWithoutLogin}
@@ -372,10 +369,7 @@ export function AuthWelcomeScreen({
               ប្រើប្រាស់ក្នុងម៉ាស៊ីនសិន (មិនទាន់ Login)
             </button>
           </div>
-
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-            ម៉ោងធ្វើការ {formatTime12h(WORK_START_TIME)} – {formatTime12h(WORK_END_TIME)} · សម្រាកថ្ងៃត្រង់{' '}
-            {formatTime12h(LUNCH_START_TIME)} – {formatTime12h(LUNCH_END_TIME)}
+            </div>
           </div>
         </div>
       </main>

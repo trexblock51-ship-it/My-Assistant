@@ -261,60 +261,99 @@ export function CustomProfileModal({
           className="p-5 sm:p-6 space-y-5 overflow-y-auto flex-1 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6"
         >
           {/* Live Online Profile Preview */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-50/70 dark:bg-slate-950/40 relative">
-            <div
-              className={`relative overflow-hidden bg-gradient-to-r ${
-                isCreator ? 'h-20 bg-slate-950' : 'h-14'
-              } ${activeBanner}`}
-            >
-              {isCreator && (
-                <>
-                  <img
-                    src={CREATOR_BANNER_GIF_URL}
-                    alt=""
-                    aria-hidden="true"
-                    referrerPolicy="no-referrer"
-                    className="absolute inset-0 w-full h-full object-cover object-center"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-card-sheen"
-                  />
-                </>
-              )}
-            </div>
-            <div
-              className={`px-4 pb-4 ${
-                isCreator ? '-mt-8' : '-mt-7'
-              } flex items-end gap-3.5 relative z-10`}
-            >
-              <ProfileAvatar
-                photoURL={previewPhoto || null}
-                label={previewName}
-                size="lg"
-                isCreator={isCreator}
-                frame={avatarFrame}
-                sticker={avatarSticker}
+          <div
+            className={`rounded-2xl overflow-hidden relative ${
+              isCreator
+                ? 'p-[1.5px] bg-amber-300/60 dark:bg-indigo-500/40 shadow-md shadow-amber-500/15 dark:shadow-indigo-500/20'
+                : 'border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40'
+            }`}
+          >
+            {isCreator && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-[-140%] animate-perimeter-orbit-slow"
+                style={{
+                  background:
+                    'conic-gradient(from 0deg, transparent 0deg, rgba(245, 158, 11, 0.95) 26deg, rgba(254, 243, 199, 1) 48deg, rgba(56, 189, 248, 0.9) 78deg, transparent 125deg, transparent 180deg, rgba(56, 189, 248, 0.78) 210deg, rgba(251, 191, 36, 0.95) 246deg, rgba(254, 243, 199, 1) 268deg, transparent 315deg)',
+                }}
               />
-              <div className="min-w-0 flex-1 pt-2">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-display font-bold text-base text-slate-900 dark:text-slate-100 truncate">
-                    {previewName}
-                  </span>
-                </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  {department.trim() || 'គ្មានតួនាទី'} ·{' '}
-                  {PRESENCE_OPTIONS.find((p) => p.id === presenceStatus)?.label}
-                </div>
-                {bio.trim() && (
-                  <p className="text-xs text-slate-700 dark:text-slate-300 mt-1 line-clamp-2">
-                    {bio.trim()}
-                  </p>
+            )}
+            <div
+              className={
+                isCreator
+                  ? 'relative z-10 rounded-[calc(1rem-1.5px)] overflow-hidden bg-slate-50/95 dark:bg-slate-950/90'
+                  : 'contents'
+              }
+            >
+              <div
+                className={`relative overflow-hidden bg-gradient-to-r ${
+                  isCreator ? 'h-20 bg-slate-950' : 'h-14'
+                } ${activeBanner}`}
+              >
+                {isCreator && (
+                  <>
+                    <img
+                      src={CREATOR_BANNER_GIF_URL}
+                      alt=""
+                      aria-hidden="true"
+                      referrerPolicy="no-referrer"
+                      className="absolute inset-0 w-full h-full object-cover object-center"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-card-sheen"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-2 left-[28%] w-1.5 h-1.5 rounded-full bg-amber-200 shadow-[0_0_6px_rgba(251,191,36,0.9)] animate-floating-mote"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-3 left-[58%] w-1 h-1 rounded-full bg-sky-200 shadow-[0_0_6px_rgba(56,189,248,0.9)] animate-floating-mote"
+                      style={{ animationDelay: '-1.5s' }}
+                    />
+                  </>
                 )}
+              </div>
+              <div
+                className={`px-4 pb-4 ${
+                  isCreator ? '-mt-8' : '-mt-7'
+                } flex items-end gap-3.5 relative z-10`}
+              >
+                <ProfileAvatar
+                  photoURL={previewPhoto || null}
+                  label={previewName}
+                  size="lg"
+                  isCreator={isCreator}
+                  frame={avatarFrame}
+                  sticker={avatarSticker}
+                />
+                <div className="min-w-0 flex-1 pt-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span
+                      className={`font-display font-bold text-base truncate ${
+                        isCreator
+                          ? 'text-luxury-gold'
+                          : 'text-slate-900 dark:text-slate-100'
+                      }`}
+                    >
+                      {previewName}
+                    </span>
+                  </div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    {department.trim() || 'គ្មានតួនាទី'} ·{' '}
+                    {PRESENCE_OPTIONS.find((p) => p.id === presenceStatus)?.label}
+                  </div>
+                  {bio.trim() && (
+                    <p className="text-xs text-slate-700 dark:text-slate-300 mt-1 line-clamp-2">
+                      {bio.trim()}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           </div>

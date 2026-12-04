@@ -215,111 +215,149 @@ export function CommunityProfilesView({
                 type="button"
                 whileTap={{ scale: 0.99 }}
                 onClick={() => onSelectProfile(profile)}
-                className={`relative text-left bg-white dark:bg-slate-900 border rounded-2xl overflow-hidden transition-colors cursor-pointer flex flex-col ${
+                className={`relative text-left rounded-2xl overflow-hidden transition-colors cursor-pointer flex flex-col ${
                   profile.isCreator
-                    ? 'border-amber-300/80 dark:border-indigo-500/45 shadow-sm shadow-amber-500/10 dark:shadow-indigo-500/15 hover:border-amber-400 dark:hover:border-indigo-400'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                    ? 'p-[1.5px] bg-amber-300/60 dark:bg-indigo-500/40 shadow-md shadow-amber-500/15 dark:shadow-indigo-500/20'
+                    : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
                 {profile.isCreator && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 dark:via-white/10 to-transparent animate-card-sheen z-20"
+                    className="pointer-events-none absolute inset-[-140%] animate-perimeter-orbit-slow"
+                    style={{
+                      background:
+                        'conic-gradient(from 0deg, transparent 0deg, rgba(245, 158, 11, 0.95) 26deg, rgba(254, 243, 199, 1) 48deg, rgba(56, 189, 248, 0.9) 78deg, transparent 125deg, transparent 180deg, rgba(56, 189, 248, 0.78) 210deg, rgba(251, 191, 36, 0.95) 246deg, rgba(254, 243, 199, 1) 268deg, transparent 315deg)',
+                    }}
                   />
                 )}
                 <div
-                  className={`relative overflow-hidden bg-gradient-to-r ${
-                    profile.isCreator ? 'h-20 bg-slate-950' : 'h-12'
-                  } ${
-                    CARD_TOP_ACCENTS[profile.accentTheme] || CARD_TOP_ACCENTS.blue
-                  }`}
+                  className={
+                    profile.isCreator
+                      ? 'relative z-10 w-full h-full bg-white dark:bg-slate-900 rounded-[calc(1rem-1.5px)] overflow-hidden flex flex-col'
+                      : 'contents'
+                  }
                 >
                   {profile.isCreator && (
-                    <>
-                      <img
-                        src={CREATOR_BANNER_GIF_URL}
-                        alt=""
-                        aria-hidden="true"
-                        referrerPolicy="no-referrer"
-                        className="absolute inset-0 w-full h-full object-cover object-center"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -inset-6 bg-gradient-to-r from-amber-400/20 via-sky-400/15 to-indigo-500/20 blur-lg animate-aurora-shift"
-                      />
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 16 16"
-                        className="pointer-events-none absolute top-2.5 right-4 w-3 h-3 text-amber-300 animate-star-twinkle"
-                        fill="currentColor"
-                      >
-                        <path d="M8 0L9.8 6.2L16 8L9.8 9.8L8 16L6.2 9.8L0 8L6.2 6.2L8 0Z" />
-                      </svg>
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 16 16"
-                        className="pointer-events-none absolute top-5 right-10 w-2 h-2 text-sky-300 animate-star-twinkle"
-                        style={{ animationDelay: '-1.2s' }}
-                        fill="currentColor"
-                      >
-                        <path d="M8 0L9.8 6.2L16 8L9.8 9.8L8 16L6.2 9.8L0 8L6.2 6.2L8 0Z" />
-                      </svg>
-                    </>
-                  )}
-                </div>
-                <div
-                  className={`px-4 pb-4 ${
-                    profile.isCreator ? '-mt-7' : '-mt-6'
-                  } flex-1 flex flex-col justify-between gap-3 relative z-10`}
-                >
-                  <div className="flex items-start gap-3">
-                    <ProfileAvatar
-                      photoURL={
-                        isSelf
-                          ? ownerPhotoURL ?? null
-                          : DEFAULT_PUBLIC_USER_AVATAR_URL
-                      }
-                      label={profile.displayName}
-                      size="lg"
-                      isCreator={profile.isCreator}
-                      frame={profile.avatarFrame}
-                      sticker={profile.avatarSticker}
-                      presenceDot={presenceDot}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 dark:via-white/10 to-transparent animate-card-sheen z-20"
                     />
-                    <div className="min-w-0 flex-1 pt-6">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-display font-semibold text-sm sm:text-base text-slate-900 dark:text-slate-100 truncate">
-                          {profile.displayName}
-                        </span>
-                        {isSelf && (
-                          <span className="text-[11px] font-medium text-blue-700 dark:text-blue-400">
-                            (អ្នក)
+                  )}
+                  <div
+                    className={`relative overflow-hidden bg-gradient-to-r ${
+                      profile.isCreator ? 'h-20 bg-slate-950' : 'h-12'
+                    } ${
+                      CARD_TOP_ACCENTS[profile.accentTheme] || CARD_TOP_ACCENTS.blue
+                    }`}
+                  >
+                    {profile.isCreator && (
+                      <>
+                        <img
+                          src={CREATOR_BANNER_GIF_URL}
+                          alt=""
+                          aria-hidden="true"
+                          referrerPolicy="no-referrer"
+                          className="absolute inset-0 w-full h-full object-cover object-center"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -inset-6 bg-gradient-to-r from-amber-400/20 via-sky-400/15 to-indigo-500/20 blur-lg animate-aurora-shift"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute bottom-2 left-[28%] w-1.5 h-1.5 rounded-full bg-amber-200 shadow-[0_0_6px_rgba(251,191,36,0.9)] animate-floating-mote"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute bottom-3 left-[56%] w-1 h-1 rounded-full bg-sky-200 shadow-[0_0_6px_rgba(56,189,248,0.9)] animate-floating-mote"
+                          style={{ animationDelay: '-1.4s' }}
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute bottom-2 right-[24%] w-1.5 h-1.5 rounded-full bg-yellow-100 shadow-[0_0_6px_rgba(254,243,199,0.9)] animate-floating-mote"
+                          style={{ animationDelay: '-2.6s' }}
+                        />
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 16 16"
+                          className="pointer-events-none absolute top-2.5 right-4 w-3 h-3 text-amber-300 animate-star-twinkle"
+                          fill="currentColor"
+                        >
+                          <path d="M8 0L9.8 6.2L16 8L9.8 9.8L8 16L6.2 9.8L0 8L6.2 6.2L8 0Z" />
+                        </svg>
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 16 16"
+                          className="pointer-events-none absolute top-5 right-10 w-2 h-2 text-sky-300 animate-star-twinkle"
+                          style={{ animationDelay: '-1.2s' }}
+                          fill="currentColor"
+                        >
+                          <path d="M8 0L9.8 6.2L16 8L9.8 9.8L8 16L6.2 9.8L0 8L6.2 6.2L8 0Z" />
+                        </svg>
+                      </>
+                    )}
+                  </div>
+                  <div
+                    className={`px-4 pb-4 ${
+                      profile.isCreator ? '-mt-7' : '-mt-6'
+                    } flex-1 flex flex-col justify-between gap-3 relative z-10`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <ProfileAvatar
+                        photoURL={
+                          isSelf
+                            ? ownerPhotoURL ?? null
+                            : DEFAULT_PUBLIC_USER_AVATAR_URL
+                        }
+                        label={profile.displayName}
+                        size="lg"
+                        isCreator={profile.isCreator}
+                        frame={profile.avatarFrame}
+                        sticker={profile.avatarSticker}
+                        presenceDot={presenceDot}
+                      />
+                      <div className="min-w-0 flex-1 pt-6">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span
+                            className={`font-display font-bold text-sm sm:text-base truncate ${
+                              profile.isCreator
+                                ? 'text-luxury-gold'
+                                : 'text-slate-900 dark:text-slate-100'
+                            }`}
+                          >
+                            {profile.displayName}
                           </span>
-                        )}
-                      </div>
+                          {isSelf && (
+                            <span className="text-[11px] font-medium text-blue-700 dark:text-blue-400">
+                              (អ្នក)
+                            </span>
+                          )}
+                        </div>
 
-                      <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                        {isOnline
-                          ? PRESENCE_TEXT[profile.presenceStatus]
-                          : formatKhmerLastSeen(profile.lastSeenAtISO)}
+                        <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          {isOnline
+                            ? PRESENCE_TEXT[profile.presenceStatus]
+                            : formatKhmerLastSeen(profile.lastSeenAtISO)}
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="space-y-1.5">
-                    {profile.department && (
-                      <div className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 dark:text-slate-300">
-                        <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span className="truncate">{profile.department}</span>
-                      </div>
-                    )}
-                    <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 min-h-[2rem]">
-                      {profile.bio || 'មិនទាន់មានពាក្យណែនាំខ្លួន'}
-                    </p>
+                    <div className="space-y-1.5">
+                      {profile.department && (
+                        <div className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 dark:text-slate-300">
+                          <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span className="truncate">{profile.department}</span>
+                        </div>
+                      )}
+                      <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 min-h-[2rem]">
+                        {profile.bio || 'មិនទាន់មានពាក្យណែនាំខ្លួន'}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </motion.button>
