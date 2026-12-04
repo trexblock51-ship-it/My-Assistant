@@ -53,11 +53,18 @@ const PRESENCE_STATUSES: ProfilePresenceStatus[] = ['online', 'busy', 'away'];
 
 export const ONLINE_THRESHOLD_MS = 5 * 60 * 1000;
 
+export const MAX_OWNER_PHOTO_URL_LENGTH = 131_072;
+
 export function sanitizePhotoURL(raw: string | null | undefined): string {
-  const trimmed = (raw || '').trim().slice(0, 512);
-  if (!trimmed) return '';
-  if (/^https?:\/\/.+$/i.test(trimmed)) return trimmed;
-  if (/^\/assets\/aistudio\/[a-zA-Z0-9_\-.]+$/.test(trimmed)) return trimmed;
+  const trimmed = (raw || '').trim();
+  if (!trimmed || trimmed.length > MAX_OWNER_PHOTO_URL_LENGTH) return '';
+  if (trimmed.length <= 512 && /^https?:\/\/.+$/i.test(trimmed)) return trimmed;
+  if (trimmed.length <= 512 && /^\/assets\/aistudio\/[a-zA-Z0-9_\-.]+$/.test(trimmed)) {
+    return trimmed;
+  }
+  if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) {
+    return trimmed;
+  }
   return '';
 }
 

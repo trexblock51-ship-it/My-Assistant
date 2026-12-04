@@ -1,5 +1,6 @@
 import {
   Briefcase,
+  Camera,
   Check,
   Crown,
   Eye,
@@ -9,9 +10,11 @@ import {
   Lock,
   Sparkles,
   Star,
+  Trash2,
+  Upload,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   CustomProfileUpdateInput,
   ProfileAccentTheme,
@@ -22,6 +25,7 @@ import type {
 } from '../types/profile';
 import { CREATOR_BANNER_GIF_URL } from '../utils/creator';
 import { sanitizePhotoURL } from '../utils/firestoreProfiles';
+import { processProfileImageFile } from '../utils/imageUpload';
 import { ProfileAvatar } from './ProfileAvatar';
 
 interface CustomProfileModalProps {
@@ -90,7 +94,7 @@ const FRAME_OPTIONS: {
   { id: 'ocean', label: 'មហាសមុទ្រ' },
   { id: 'emerald', label: 'មរកត' },
   { id: 'royal', label: 'រាជវង្ស' },
-  { id: 'creator_aurora', label: 'ពន្លឺវិល Aurora', creatorOnly: true },
+  { id: 'creator_aurora', label: 'ស៊ុមពន្លឺអធិរាជ', creatorOnly: true },
 ];
 
 const STICKER_OPTIONS: {
@@ -138,7 +142,9 @@ export function CustomProfileModal({
   const [presenceStatus, setPresenceStatus] = useState<ProfilePresenceStatus>('online');
   const [isPublic, setIsPublic] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isProcessingPhoto, setIsProcessingPhoto] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -183,6 +189,29 @@ export function CustomProfileModal({
   const previewPhoto = sanitizePhotoURL(photoURL);
   const previewName = displayName.trim() || currentName || 'អ្នកប្រើប្រាស់';
 
+  const handlePhotoFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setError(null);
+    setIsProcessingPhoto(true);
+    try {
+      const optimizedDataUrl = await processProfileImageFile(file);
+      setPhotoURL(optimizedDataUrl);
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'មិនអាចជ្រើសរូបភាពនេះបានទេ សូមសាកល្បងម្តងទៀត។'
+      );
+    } finally {
+      setIsProcessingPhoto(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = displayName.trim();
@@ -192,7 +221,7 @@ export function CustomProfileModal({
     }
     const trimmedPhoto = photoURL.trim();
     if (trimmedPhoto && !sanitizePhotoURL(trimmedPhoto)) {
-      setError('តំណរូបភាពត្រូវតែចាប់ផ្តើមដោយ https:// ឬជ្រើសរូប GIF / អក្សរកាត់។');
+      setError('រូបភាពមិនត្រឹមត្រូវទេ — សូមជ្រើសរូបភាពពីម៉ាស៊ីន ឬប្រើអក្សរកាត់។');
       return;
     }
 
@@ -324,14 +353,26 @@ export function CustomProfileModal({
                   isCreator ? '-mt-8' : '-mt-7'
                 } flex items-end gap-3.5 relative z-10`}
               >
-                <ProfileAvatar
-                  photoURL={previewPhoto || null}
-                  label={previewName}
-                  size="lg"
-                  isCreator={isCreator}
-                  frame={avatarFrame}
-                  sticker={avatarSticker}
-                />
+                <div className="relative shrink-0">
+                  <ProfileAvatar
+                    photoURL={previewPhoto || null}
+                    label={previewName}
+                    size="lg"
+                    isCreator={isCreator}
+                    frame={avatarFrame}
+                    sticker={avatarSticker}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isProcessingPhoto}
+                    aria-label="ប្តូររូបភាព Profile"
+                    title="ជ្រើសរូបភាពពីម៉ាស៊ីន"
+                    className="absolute -bottom-1 -right-1 z-40 w-7 h-7 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-2 border-white dark:border-slate-900 flex items-center justify-center shadow-sm hover:scale-105 transition-transform cursor-pointer disabled:opacity-60"
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                  </button>
+                </div>
                 <div className="min-w-0 flex-1 pt-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span
@@ -418,68 +459,75 @@ export function CustomProfileModal({
             />
           </div>
 
-          {/* Photo URL / Avatar Source */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <label
-                htmlFor="custom-photo-url"
-                className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300"
-              >
-                <ImageIcon className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                <span>រូបភាព Profile (តំណ HTTPS ឬប្រើអក្សរកាត់)</span>
-              </label>
-              <div className="flex items-center gap-2.5 text-[11px]">
-                {isCreator && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPhotoURL(CREATOR_BANNER_GIF_URL);
-                      if (error) setError(null);
-                    }}
-                    className="font-medium text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
-                  >
-                    រូប GIF
-                  </button>
-                )}
-                {googlePhotoURL && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPhotoURL(sanitizePhotoURL(googlePhotoURL));
-                      if (error) setError(null);
-                    }}
-                    className="text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
-                  >
-                    រូប Google
-                  </button>
-                )}
-                {photoURL && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPhotoURL('');
-                      if (error) setError(null);
-                    }}
-                    className="text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
-                  >
-                    ប្រើអក្សរកាត់
-                  </button>
-                )}
-              </div>
-            </div>
+          {/* Device Photo Picker */}
+          <div className="space-y-2">
+            <span className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
+              <ImageIcon className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <span>រូបភាព Profile</span>
+            </span>
+
             <input
-              id="custom-photo-url"
-              type="text"
-              inputMode="url"
-              maxLength={512}
-              value={photoURL}
-              onChange={(e) => {
-                setPhotoURL(e.target.value);
-                if (error) setError(null);
-              }}
-              placeholder="https://... (ទុកទទេដើម្បីបង្ហាញអក្សរកាត់)"
-              className="w-full px-3.5 py-2.5 min-h-[42px] text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600"
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handlePhotoFileChange}
+              className="hidden"
             />
+
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isProcessingPhoto}
+                className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <Upload className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {isProcessingPhoto ? 'កំពុងរៀបចំរូបភាព...' : 'ជ្រើសរូបពីទូរស័ព្ទ / កុំព្យូទ័រ'}
+                </span>
+              </button>
+
+              {googlePhotoURL && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPhotoURL(sanitizePhotoURL(googlePhotoURL));
+                    if (error) setError(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                >
+                  <span>ប្រើរូប Google</span>
+                </button>
+              )}
+
+              {isCreator && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPhotoURL(CREATOR_BANNER_GIF_URL);
+                    if (error) setError(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl border border-amber-300/70 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/70 text-xs font-medium text-amber-800 dark:text-amber-300 transition-colors cursor-pointer"
+                >
+                  <span>រូប GIF</span>
+                </button>
+              )}
+
+              {photoURL && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPhotoURL('');
+                    if (error) setError(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>ប្រើអក្សរកាត់</span>
+                </button>
+              )}
+            </div>
+
             <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <Lock className="w-3 h-3 shrink-0" />
               <span>

@@ -15,6 +15,7 @@ import {
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import type { AttendanceRecord, LeaveCategory } from '../types/attendance';
+import { sanitizePhotoURL } from './firestoreProfiles';
 
 export interface UserProfileData {
   uid: string;
@@ -53,7 +54,7 @@ export async function ensureUserProfile(user: User): Promise<UserProfileData> {
   const userRef = doc(db, 'users', user.uid);
   const safeEmail = (user.email || 'user@example.com').slice(0, 254);
   const safeGoogleName = (user.displayName || '').trim().slice(0, 120);
-  const safePhotoURL = (user.photoURL || '').slice(0, 512);
+  const safePhotoURL = sanitizePhotoURL(user.photoURL);
 
   try {
     const snap = await getDoc(userRef);
@@ -86,7 +87,7 @@ export async function ensureUserProfile(user: User): Promise<UserProfileData> {
 
     const hasStoredPhotoField = typeof existing.photoURL === 'string';
     const storedPhotoURL = hasStoredPhotoField
-      ? existing.photoURL.trim().slice(0, 512)
+      ? sanitizePhotoURL(existing.photoURL)
       : '';
     const effectivePhotoURL = hasStoredPhotoField
       ? storedPhotoURL === '' && isCompleted
