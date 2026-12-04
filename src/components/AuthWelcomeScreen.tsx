@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Cloud,
   Copy,
   Eye,
   EyeOff,
@@ -11,7 +10,6 @@ import {
   Mail,
   Moon,
   Sun,
-  UserCheck,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { isInAppBrowser, isIOSDevice } from '../utils/browserEnv';
@@ -125,39 +123,10 @@ export function AuthWelcomeScreen({
 
       <main className="flex-1 flex items-center justify-center px-4 py-6 sm:py-10">
         <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 transition-colors duration-200">
-          <div className="space-y-2.5 text-center sm:text-left">
+          <div className="text-center sm:text-left">
             <h1 className="text-2xl sm:text-[26px] font-display font-bold text-slate-900 dark:text-slate-50 leading-snug">
               ចូលប្រើដោយគណនី Gmail
             </h1>
-            <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-400 leading-relaxed">
-              សម្រាប់សមាជិកថ្មី ឬម្ចាស់គណនី — ចូលតាម Google ឬប្រើ Gmail និងពាក្យសម្ងាត់ដើម្បីបើកទិន្នន័យដូចគ្នាលើគ្រប់ Device។
-            </p>
-          </div>
-
-          <div className="space-y-3 pt-1">
-            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-800">
-              <Cloud className="w-5 h-5 text-blue-700 dark:text-blue-400 shrink-0 mt-0.5" />
-              <div className="text-sm space-y-0.5">
-                <div className="font-semibold text-slate-900 dark:text-slate-100">
-                  ១. ភ្ជាប់គណនី Gmail គ្រប់ឧបករណ៍
-                </div>
-                <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                  បើកប្រើទិន្នន័យដូចគ្នាទាំងលើទូរស័ព្ទ iPhone, Android និងកុំព្យូទ័រដោយស្វ័យប្រវត្តិ។
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-800">
-              <UserCheck className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
-              <div className="text-sm space-y-0.5">
-                <div className="font-semibold text-slate-900 dark:text-slate-100">
-                  ២. បំពេញឈ្មោះពិតមុនប្រើប្រាស់
-                </div>
-                <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                  អ្នកប្រើប្រាស់ថ្មីនឹងត្រូវដាក់ឈ្មោះពិត ដើម្បីបង្ហាញលើកំណត់ត្រា និងរបាយការណ៍ប្រចាំខែ។
-                </p>
-              </div>
-            </div>
           </div>
 
           {localRecordsCount > 0 && (

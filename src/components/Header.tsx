@@ -50,7 +50,7 @@ export function Header({
           onClick={() => onSelectView('today')}
           className="text-lg font-display font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
         >
-          កំណត់ត្រាវត្តមាន
+          វត្តមាន
         </button>
 
         <nav

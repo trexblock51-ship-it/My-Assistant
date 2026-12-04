@@ -108,6 +108,13 @@ function getInitialAppView(): AppView {
   return 'today';
 }
 
+class RequiresRecentLoginError extends Error {
+  constructor() {
+    super('REQUIRES_RECENT_LOGIN');
+    this.name = 'RequiresRecentLoginError';
+  }
+}
+
 function mapAuthErrorMessage(error: unknown): string {
   const code =
     typeof error === 'object' && error !== null && 'code' in error
@@ -119,6 +126,24 @@ function mapAuthErrorMessage(error: unknown): string {
   if (combined.includes('operation-not-allowed')) {
     return 'មុខងារចូលដោយ Email/Password មិនទាន់បានបើកក្នុង Firebase Console ទេ — សូមចូល Firebase Console → Authentication → Sign-in method → បើក Email/Password ជាមុនសិន។';
   }
+  if (combined.includes('unauthorized-domain')) {
+    const host = typeof window !== 'undefined' ? window.location.hostname : '';
+    return host
+      ? `Domain «${host}» មិនទាន់បានអនុញ្ញាតក្នុង Firebase Console → Authentication → Settings → Authorized domains នៅឡើយទេ។`
+      : 'Domain បច្ចុប្បន្នមិនទាន់បានអនុញ្ញាតក្នុង Firebase Authorized domains នៅឡើយទេ។';
+  }
+  if (combined.includes('popup-blocked')) {
+    return 'Browser បានរាំងខ្ទប់ Popup — សូមអនុញ្ញាត Popup ឬចាកចេញហើយចូលតាម Google ម្តងទៀត រួចកំណត់ពាក្យសម្ងាត់ភ្លាម។';
+  }
+  if (
+    combined.includes('popup-closed-by-user') ||
+    combined.includes('cancelled-popup-request')
+  ) {
+    return 'អ្នកបានបិទផ្ទាំងបញ្ជាក់ Google មុនពេលរួចរាល់ — សូមសាកល្បងម្តងទៀត។';
+  }
+  if (combined.includes('user-mismatch')) {
+    return 'អ្នកបានជ្រើសគណនី Google ផ្សេង — សូមជ្រើសគណនី Gmail ដែលកំពុងចូលប្រើបច្ចុប្បន្ន។';
+  }
   if (
     combined.includes('invalid-credential') ||
     combined.includes('wrong-password') ||
@@ -126,8 +151,8 @@ function mapAuthErrorMessage(error: unknown): string {
   ) {
     return 'អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ — ប្រសិនបើអ្នកធ្លាប់ចូលតែប៊ូតុង Google សូមចូលតាម Google លើកុំព្យូទ័រ/Safari ម្តង រួចចុច «កំណត់ Password»។';
   }
-  if (combined.includes('email-already-in-use')) {
-    return 'អ៊ីមែល Gmail នេះមានគណនីរួចហើយ — សូមជ្រើស «ចូលគណនី» ឬចូលតាម Google ដើម្បីកំណត់ពាក្យសម្ងាត់។';
+  if (combined.includes('email-already-in-use') || combined.includes('credential-already-in-use')) {
+    return 'អ៊ីមែល Gmail នេះមានគណនី ឬពាក្យសម្ងាត់រួចហើយ — សូមជ្រើស «ចូលគណនី» ឬចូលតាម Google ដើម្បីប្រើប្រាស់។';
   }
   if (combined.includes('weak-password')) {
     return 'ពាក្យសម្ងាត់ខ្សោយពេក — សូមប្រើយ៉ាងតិច ៦ តួអក្សរ។';
@@ -139,7 +164,7 @@ function mapAuthErrorMessage(error: unknown): string {
     return 'សាកល្បងច្រើនដងពេក — សូមរង់ចាំបន្តិចរួចសាកល្បងម្តងទៀត។';
   }
   if (combined.includes('provider-already-linked')) {
-    return 'គណនីនេះបានភ្ជាប់ពាក្យសម្ងាត់រួចរាល់ហើយ។';
+    return 'គណនីនេះបានភ្ជាប់ពាក្យសម្ងាត់រួចរាល់ហើយ — អ្នកអាចប្រើ Gmail + ពាក្យសម្ងាត់ដើម្បី Login លើ Device ផ្សេងបាន។';
   }
   if (combined.includes('requires-recent-login')) {
     return 'សូមបញ្ជាក់ការចូលគណនី Google ម្តងទៀតដើម្បីបន្តកំណត់ពាក្យសម្ងាត់។';
@@ -486,12 +511,24 @@ export default function App() {
     }
   };
 
-  const handleLinkPassword = async (password: string) => {
+  const handleLinkPassword = async (password: string, forceReauth = false) => {
     const currentUser = auth.currentUser;
     if (!currentUser || !currentUser.email) {
       throw new Error('មិនមានអ៊ីមែលគណនីសម្រាប់ភ្ជាប់ពាក្យសម្ងាត់ទេ។');
     }
+
     const credential = EmailAuthProvider.credential(currentUser.email, password);
+
+    if (forceReauth) {
+      try {
+        await reauthenticateWithPopup(currentUser, googleProvider);
+      } catch (error) {
+        const friendly = mapAuthErrorMessage(error);
+        showToast('error', friendly);
+        throw new Error(friendly);
+      }
+    }
+
     try {
       await linkWithCredential(currentUser, credential);
     } catch (error) {
@@ -500,14 +537,13 @@ export default function App() {
           ? String((error as { code?: unknown }).code || '')
           : '';
       if (code === 'auth/requires-recent-login') {
-        await reauthenticateWithPopup(currentUser, googleProvider);
-        await linkWithCredential(currentUser, credential);
-      } else {
-        const friendly = mapAuthErrorMessage(error);
-        showToast('error', friendly);
-        throw new Error(friendly);
+        throw new RequiresRecentLoginError();
       }
+      const friendly = mapAuthErrorMessage(error);
+      showToast('error', friendly);
+      throw new Error(friendly);
     }
+
     await currentUser.reload();
     setEmailVerifiedTick((prev) => prev + 1);
     showToast(

@@ -1,11 +1,11 @@
-import { Eye, EyeOff, KeyRound, X } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, ShieldAlert, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 interface LinkPasswordModalProps {
   isOpen: boolean;
   email: string;
   onClose: () => void;
-  onLinkPassword: (password: string) => Promise<void>;
+  onLinkPassword: (password: string, forceReauth?: boolean) => Promise<void>;
 }
 
 export function LinkPasswordModal({
@@ -17,6 +17,7 @@ export function LinkPasswordModal({
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [needsReauth, setNeedsReauth] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -25,6 +26,7 @@ export function LinkPasswordModal({
     setPassword('');
     setConfirmPassword('');
     setShowPassword(false);
+    setNeedsReauth(false);
     setError(null);
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -35,25 +37,51 @@ export function LinkPasswordModal({
 
   if (!isOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const validatePasswords = (): boolean => {
     if (password.length < 6) {
       setError('ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួអក្សរ។');
-      return;
+      return false;
     }
     if (password !== confirmPassword) {
       setError('ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នាទេ។');
-      return;
+      return false;
     }
+    return true;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validatePasswords()) return;
 
     setError(null);
     setIsSaving(true);
     try {
-      await onLinkPassword(password);
+      await onLinkPassword(password, false);
+      onClose();
+    } catch (err) {
+      if (err instanceof Error && err.name === 'RequiresRecentLoginError') {
+        setNeedsReauth(true);
+        setError(null);
+      } else {
+        const msg = err instanceof Error ? err.message : '';
+        setError(msg || 'មិនអាចកំណត់ពាក្យសម្ងាត់បានទេ សូមសាកល្បងម្តងទៀត។');
+      }
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleReauthAndSave = async () => {
+    if (!validatePasswords()) return;
+
+    setError(null);
+    setIsSaving(true);
+    try {
+      await onLinkPassword(password, true);
       onClose();
     } catch (err) {
       const msg = err instanceof Error ? err.message : '';
-      setError(msg || 'មិនអាចកំណត់ពាក្យសម្ងាត់បានទេ សូមសាកល្បងម្តងទៀត។');
+      setError(msg || 'មិនអាចបញ្ជាក់គណនី Google បានទេ សូមសាកល្បងម្តងទៀត។');
     } finally {
       setIsSaving(false);
     }
@@ -123,6 +151,7 @@ export function LinkPasswordModal({
                 onChange={(e) => {
                   setPassword(e.target.value);
                   if (error) setError(null);
+                  if (needsReauth) setNeedsReauth(false);
                 }}
                 placeholder="បញ្ចូលពាក្យសម្ងាត់"
                 className="w-full pl-4 pr-11 py-3 min-h-[48px] text-base bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 dark:focus:border-blue-500 transition-colors"
@@ -154,11 +183,21 @@ export function LinkPasswordModal({
               onChange={(e) => {
                 setConfirmPassword(e.target.value);
                 if (error) setError(null);
+                if (needsReauth) setNeedsReauth(false);
               }}
               placeholder="វាយពាក្យសម្ងាត់ដដែលម្តងទៀត"
               className="w-full px-4 py-3 min-h-[48px] text-base bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 dark:focus:border-blue-500 transition-colors"
             />
           </div>
+
+          {needsReauth && (
+            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+              <ShieldAlert className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
+              <span>
+                គណនី Google របស់អ្នកបានចូលយូរហើយ — សូមចុចប៊ូតុងខាងក្រោមដើម្បីបញ្ជាក់ Google ម្តងទៀត រួចពាក្យសម្ងាត់នឹងរក្សាទុកភ្លាម។
+              </span>
+            </div>
+          )}
 
           {error && (
             <p className="text-xs sm:text-sm text-rose-700 dark:text-rose-400 font-medium leading-relaxed" role="alert">
@@ -174,13 +213,24 @@ export function LinkPasswordModal({
             >
               បោះបង់
             </button>
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="w-full sm:w-auto px-5 py-2.5 min-h-[48px] sm:min-h-[40px] text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-xl sm:rounded-lg transition-colors cursor-pointer disabled:opacity-60"
-            >
-              {isSaving ? 'កំពុងភ្ជាប់ពាក្យសម្ងាត់...' : 'រក្សាទុកពាក្យសម្ងាត់'}
-            </button>
+            {needsReauth ? (
+              <button
+                type="button"
+                onClick={handleReauthAndSave}
+                disabled={isSaving}
+                className="w-full sm:w-auto px-5 py-2.5 min-h-[48px] sm:min-h-[40px] text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500 rounded-xl sm:rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+              >
+                {isSaving ? 'កំពុងបញ្ជាក់ និងរក្សាទុក...' : 'បញ្ជាក់ Google និងរក្សាទុក'}
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={isSaving}
+                className="w-full sm:w-auto px-5 py-2.5 min-h-[48px] sm:min-h-[40px] text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-xl sm:rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+              >
+                {isSaving ? 'កំពុងភ្ជាប់ពាក្យសម្ងាត់...' : 'រក្សាទុកពាក្យសម្ងាត់'}
+              </button>
+            )}
           </div>
         </form>
       </div>
