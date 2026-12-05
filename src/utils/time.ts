@@ -6,7 +6,7 @@ import type {
   MonthlySummary,
 } from '../types/attendance';
 
-export const APP_VERSION = 'កំណែ 1.0.1';
+export const APP_VERSION = 'កំណែ 1.1.0';
 export const WORK_START_TIME = '08:00';
 export const WORK_END_TIME = '17:00';
 export const LUNCH_START_TIME = '12:00';

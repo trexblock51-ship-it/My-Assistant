@@ -118,7 +118,7 @@ export function ProfileShowcaseModal({
         className={`relative w-full sm:max-w-md max-h-[88dvh] rounded-t-3xl sm:rounded-2xl shadow-xl overflow-hidden animate-sheet-up ${
           profile.isCreator
             ? 'p-[1.5px] bg-amber-300/60 dark:bg-indigo-500/40'
-            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col overscroll-contain'
+            : 'cosmic-glass flex flex-col overscroll-contain'
         }`}
       >
         {profile.isCreator && (
@@ -134,7 +134,7 @@ export function ProfileShowcaseModal({
         <div
           className={
             profile.isCreator
-              ? 'relative z-10 w-full bg-white dark:bg-slate-900 rounded-t-[calc(1.5rem-1.5px)] sm:rounded-[calc(1rem-1.5px)] max-h-[calc(88dvh-3px)] flex flex-col overflow-hidden overscroll-contain'
+              ? 'relative z-10 w-full bg-white dark:bg-[#0d1636] rounded-t-[calc(1.5rem-1.5px)] sm:rounded-[calc(1rem-1.5px)] max-h-[calc(88dvh-3px)] flex flex-col overflow-hidden overscroll-contain'
               : 'contents'
           }
         >
@@ -315,7 +315,7 @@ export function ProfileShowcaseModal({
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          <div className="rounded-xl cosmic-subcard p-3.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
             {profile.bio
               ? profile.bio
               : 'មិនទាន់មានពាក្យណែនាំខ្លួនទេ។'}

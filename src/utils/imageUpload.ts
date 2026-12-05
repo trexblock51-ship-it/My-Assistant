@@ -64,7 +64,6 @@ export async function processProfileImageFile(file: File): Promise<string> {
     throw new Error('រូបភាពមានទំហំធំពេក (សូមជ្រើសរូបភាពតូចជាង 15MB)។');
   }
 
-  // Preserve animated GIFs directly when compact enough for Firestore storage
   if (file.type === 'image/gif') {
     const rawGifUrl = await readFileAsDataURL(file);
     const safeGif = sanitizePhotoURL(rawGifUrl);

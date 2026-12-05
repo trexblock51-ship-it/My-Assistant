@@ -26,6 +26,8 @@ import {
   type CelebrationState,
 } from './components/CheckInCelebration';
 import { CommunityProfilesView } from './components/CommunityProfilesView';
+import { CosmicSplashLoader } from './components/CosmicSplashLoader';
+import { CosmicTodayCalendarCard } from './components/CosmicTodayCalendarCard';
 import { CustomProfileModal } from './components/CustomProfileModal';
 import { EmailVerificationScreen } from './components/EmailVerificationScreen';
 import { Header } from './components/Header';
@@ -105,9 +107,9 @@ function getInitialIsDark(): boolean {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === 'dark') return true;
     if (saved === 'light') return false;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return true;
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -253,26 +255,9 @@ export default function App() {
     document.documentElement.classList.toggle('dark', isDark);
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', isDark ? '#020617' : '#f8fafc');
+      themeMeta.setAttribute('content', isDark ? '#060b1b' : '#f4f7fb');
     }
   }, [isDark]);
-
-  // Automatically follow OS/system color scheme changes unless user manually overrode it
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = (event: MediaQueryListEvent) => {
-      try {
-        const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-        if (saved !== 'light' && saved !== 'dark') {
-          setIsDark(event.matches);
-        }
-      } catch {
-        setIsDark(event.matches);
-      }
-    };
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, []);
 
   const handleToggleTheme = useCallback(() => {
     setIsDark((prev) => {
@@ -924,7 +909,7 @@ export default function App() {
     []
   );
 
-  const handleOpenEditModal = (record: AttendanceRecord) => {
+  const handleOpenEditModal = useCallback((record: AttendanceRecord) => {
     setModalState({
       isOpen: true,
       initialDate: record.date,
@@ -933,7 +918,18 @@ export default function App() {
       initialNote: undefined,
       editingRecord: record,
     });
-  };
+  }, []);
+
+  const handleSelectMiniCalendarDate = useCallback(
+    (dateISO: string, existingRecord?: AttendanceRecord) => {
+      if (existingRecord) {
+        handleOpenEditModal(existingRecord);
+      } else {
+        handleOpenAddEntryForDate({ date: dateISO, type: 'work' });
+      }
+    },
+    [handleOpenAddEntryForDate, handleOpenEditModal]
+  );
 
   const handleSaveModalRecord = async (saved: AttendanceRecord) => {
     try {
@@ -1241,9 +1237,15 @@ export default function App() {
 
   if (!authReady || (user && isProfileLoading)) {
     return (
-      <div className="min-h-[100dvh] flex items-center justify-center px-4 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300">
-        <div className="text-sm font-medium">កំពុងផ្ទុកគណនីរបស់អ្នក...</div>
-      </div>
+      <MotionConfig reducedMotion="user">
+        <CosmicSplashLoader
+          message={
+            user
+              ? 'កំពុងផ្ទុកគណនី និងទិន្នន័យរបស់អ្នក...'
+              : 'កំពុងផ្ទុកគណនីរបស់អ្នក...'
+          }
+        />
+      </MotionConfig>
     );
   }
 
@@ -1300,7 +1302,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200 print:hidden">
+      <div className="min-h-[100dvh] flex flex-col cosmic-canvas text-slate-900 dark:text-slate-100 transition-colors duration-200 print:hidden">
         <Header
           activeView={activeView}
           isDark={isDark}
@@ -1322,21 +1324,21 @@ export default function App() {
           onSignOut={handleSignOut}
         />
 
-        <main className="flex-1 max-w-[1320px] w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-8 space-y-5 sm:space-y-6">
+        <main className="flex-1 max-w-[1320px] w-full mx-auto px-3.5 sm:px-6 pt-3 sm:pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8 space-y-4 sm:space-y-6">
           {/* Google/Gmail Sign-In & Cloud Sync Banner when signed out */}
           {authReady && !user && (
             <div
               className={`${
                 activeView === 'account' ? 'hidden md:flex' : 'flex'
-              } bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex-col sm:flex-row sm:items-center justify-between gap-4`}
+              } cosmic-glass rounded-3xl p-4 sm:p-5 flex-col sm:flex-row sm:items-center justify-between gap-4`}
             >
               <div className="flex items-start gap-3">
-                <Cloud className="w-5 h-5 text-blue-700 dark:text-blue-400 shrink-0 mt-0.5" />
+                <Cloud className="w-5 h-5 text-blue-600 dark:text-sky-400 shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
-                  <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <div className="text-sm font-semibold text-slate-900 dark:text-white">
                     ចូលគណនី Google / Gmail ដើម្បីរក្សាទុក និងបើកប្រើលើគ្រប់ឧបករណ៍
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-slate-500 dark:text-slate-300/80">
                     សម្គាល់អត្តសញ្ញាណម្ចាស់កំណត់ត្រា និង Sync ទិន្នន័យដោយស្វ័យប្រវត្តិរវាងកុំព្យូទ័រ និងទូរស័ព្ទ។
                   </p>
                 </div>
@@ -1345,15 +1347,15 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setGuestMode(false)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-100 cosmic-subcard hover:border-sky-400/45 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <KeyRound className="w-4 h-4 shrink-0 text-blue-700 dark:text-blue-400" />
+                  <KeyRound className="w-4 h-4 shrink-0 text-blue-600 dark:text-sky-400" />
                   <span>Gmail + ពាក្យសម្ងាត់</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleSignIn}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-white cosmic-tile-active rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <LogIn className="w-4 h-4 shrink-0" />
                   <span>ចូលដោយប្រើ Gmail</span>
@@ -1363,7 +1365,7 @@ export default function App() {
           )}
 
           {isCloudSyncing && (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-sm text-slate-600 dark:text-slate-400">
+            <div className="cosmic-glass rounded-2xl p-4 text-sm text-slate-600 dark:text-sky-200">
               កំពុងផ្ទុកទិន្នន័យពីគណនី Gmail របស់អ្នក...
             </div>
           )}
@@ -1441,7 +1443,16 @@ export default function App() {
                   <MonthlySummaryStrip summary={monthlySummary} />
 
                   <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                    <div className="xl:col-span-5 xl:sticky xl:top-24">
+                    <div className="xl:col-span-5 space-y-6 xl:sticky xl:top-24">
+                      <CosmicTodayCalendarCard
+                        records={records}
+                        selectedMonth={selectedMonth}
+                        todayISO={todayISO}
+                        onChangeMonth={setSelectedMonth}
+                        onSelectDate={handleSelectMiniCalendarDate}
+                        onOpenFullCalendar={() => handleSelectView('calendar')}
+                      />
+
                       <TodayConsole
                         compactSplit
                         todayISO={todayISO}
@@ -1474,7 +1485,7 @@ export default function App() {
 
           {/* Mobile App-Style Single-Focus Tabs with Horizontal Swipe Navigation */}
           <div
-            className="md:hidden space-y-5"
+            className="md:hidden space-y-4"
             onTouchStart={handleMobileTouchStart}
             onTouchEnd={handleMobileTouchEnd}
           >
@@ -1486,8 +1497,17 @@ export default function App() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                  className="space-y-5"
+                  className="space-y-4"
                 >
+                  <CosmicTodayCalendarCard
+                    records={records}
+                    selectedMonth={selectedMonth}
+                    todayISO={todayISO}
+                    onChangeMonth={setSelectedMonth}
+                    onSelectDate={handleSelectMiniCalendarDate}
+                    onOpenFullCalendar={() => handleSelectView('calendar')}
+                  />
+
                   <TodayConsole
                     todayISO={todayISO}
                     todayRecord={todayRecord}
@@ -1626,14 +1646,18 @@ export default function App() {
           </div>
         </main>
 
-        <footer className="hidden md:block border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 transition-colors duration-200">
-          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <footer className="hidden md:block cosmic-glass border-t border-slate-200/70 dark:border-sky-400/15 py-4 transition-colors duration-200">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-sky-200/70">
             <span>កំណត់ត្រាវត្តមានប្រចាំថ្ងៃ</span>
             <span className="font-mono tabular-nums">{APP_VERSION}</span>
           </div>
         </footer>
 
-        <MobileBottomNav activeView={activeView} onSelectView={handleSelectView} />
+        <MobileBottomNav
+          activeView={activeView}
+          onSelectView={handleSelectView}
+          onAddEntry={handleOpenAddModal}
+        />
 
         <RecordModal
           isOpen={modalState.isOpen}

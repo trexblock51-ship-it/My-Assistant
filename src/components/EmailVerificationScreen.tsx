@@ -48,16 +48,21 @@ export function EmailVerificationScreen({
   };
 
   return (
-    <div className="min-h-[100dvh] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-[100dvh] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] flex flex-col cosmic-canvas text-slate-900 dark:text-slate-100 transition-colors duration-200">
       <header className="max-w-[1160px] w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <span className="text-lg font-display font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          កំណត់ត្រាវត្តមាន
-        </span>
+        <div className="flex items-center gap-2.5">
+          <span className="w-8 h-8 rounded-xl cosmic-tile-active flex items-center justify-center text-white text-sm font-bold shadow-[0_0_16px_rgba(37,99,235,0.45)]">
+            វ
+          </span>
+          <span className="text-lg font-display font-bold tracking-tight text-slate-900 dark:text-white">
+            កំណត់ត្រាវត្តមាន
+          </span>
+        </div>
 
         <button
           type="button"
           onClick={onSwitchAccount}
-          className="inline-flex items-center gap-1.5 px-3 min-h-[40px] text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 min-h-[40px] text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-200 cosmic-subcard hover:border-sky-400/45 rounded-xl transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4 shrink-0" />
           <span>ប្តូរគណនី</span>
@@ -65,8 +70,8 @@ export function EmailVerificationScreen({
       </header>
 
       <main className="flex-1 flex items-center justify-center px-4 py-6 sm:py-10">
-        <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 transition-colors duration-200">
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 flex items-center justify-center">
+        <div className="w-full max-w-md cosmic-glass rounded-3xl p-6 sm:p-8 space-y-6 transition-colors duration-200">
+          <div className="w-12 h-12 rounded-2xl cosmic-tile-active text-white flex items-center justify-center shadow-[0_0_20px_rgba(37,99,235,0.45)]">
             <MailCheck className="w-6 h-6" />
           </div>
 

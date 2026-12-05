@@ -82,10 +82,10 @@ export function MobileAccountView({
     >
       {/* Account Status Card */}
       <div
-        className={`relative overflow-hidden rounded-2xl transition-colors duration-200 ${
+        className={`relative overflow-hidden rounded-3xl transition-colors duration-200 ${
           authReady && user && isCreator
             ? 'p-[1.5px] bg-amber-300/60 dark:bg-indigo-500/40 shadow-md shadow-amber-500/15 dark:shadow-indigo-500/20'
-            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4'
+            : 'cosmic-glass p-5 space-y-4'
         }`}
       >
         {authReady && user && isCreator && (
@@ -101,7 +101,7 @@ export function MobileAccountView({
         <div
           className={
             authReady && user && isCreator
-              ? 'relative z-10 bg-white dark:bg-slate-900 rounded-[calc(1rem-1.5px)] p-5 space-y-4 overflow-hidden'
+              ? 'relative z-10 cosmic-glass rounded-[calc(1.5rem-1.5px)] p-5 space-y-4 overflow-hidden'
               : 'contents'
           }
         >
@@ -268,7 +268,7 @@ export function MobileAccountView({
       </div>
 
       {/* Tools & Settings Rows */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden transition-colors duration-200">
+      <div className="cosmic-glass rounded-3xl divide-y divide-slate-200/70 dark:divide-sky-400/15 overflow-hidden transition-colors duration-200">
         {authReady && user && onOpenCommunity && (
           <button
             type="button"

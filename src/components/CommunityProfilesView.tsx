@@ -32,11 +32,11 @@ interface CommunityProfilesViewProps {
 }
 
 const CARD_TOP_ACCENTS: Record<ProfileAccentTheme, string> = {
-  blue: 'from-blue-600/20 via-sky-500/10 to-transparent',
-  emerald: 'from-emerald-600/20 via-teal-500/10 to-transparent',
-  indigo: 'from-indigo-600/20 via-violet-500/10 to-transparent',
-  rose: 'from-rose-600/20 via-pink-500/10 to-transparent',
-  amber: 'from-amber-500/20 via-orange-400/10 to-transparent',
+  blue: 'from-blue-600/25 via-sky-500/12 to-transparent',
+  emerald: 'from-emerald-600/25 via-teal-500/12 to-transparent',
+  indigo: 'from-indigo-600/25 via-violet-500/12 to-transparent',
+  rose: 'from-rose-600/25 via-pink-500/12 to-transparent',
+  amber: 'from-amber-500/25 via-orange-400/12 to-transparent',
   gold: 'from-amber-500/30 via-blue-500/15 to-indigo-500/15',
 };
 
@@ -82,7 +82,7 @@ export function CommunityProfilesView({
 
   if (!isAuthenticated) {
     return (
-      <section aria-label="សហគមន៍ Profile" className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 text-center space-y-4">
+      <section aria-label="សហគមន៍ Profile" className="cosmic-glass rounded-2xl p-6 sm:p-8 text-center space-y-4">
         <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 flex items-center justify-center mx-auto">
           <Lock className="w-6 h-6" />
         </div>
@@ -100,7 +100,7 @@ export function CommunityProfilesView({
         <button
           type="button"
           onClick={onSignIn}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-xl transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] text-sm font-medium text-white cosmic-tile-active rounded-xl transition-opacity hover:opacity-95 cursor-pointer"
         >
           <LogIn className="w-4 h-4" />
           <span>ចូលគណនី Gmail</span>
@@ -112,10 +112,10 @@ export function CommunityProfilesView({
   return (
     <section aria-label="Hort Chou Jewelry — Designer community" className="space-y-5 sm:space-y-6">
       {/* Top Header + Customize Own Profile CTA */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors duration-200">
+      <div className="cosmic-glass rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors duration-200">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
-            <Users className="w-5 h-5 text-blue-700 dark:text-blue-400 shrink-0" />
+            <Users className="w-5 h-5 text-blue-700 dark:text-sky-400 shrink-0" />
             <h1 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-slate-50">
               Hort Chou Jewelry
             </h1>
@@ -130,7 +130,7 @@ export function CommunityProfilesView({
             <button
               type="button"
               onClick={() => onSelectProfile(myPublicProfile)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[42px] text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[42px] text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 cosmic-subcard hover:opacity-90 rounded-xl transition-opacity cursor-pointer"
             >
               <span>មើល Profile ខ្ញុំ</span>
             </button>
@@ -138,7 +138,7 @@ export function CommunityProfilesView({
           <button
             type="button"
             onClick={onOpenCustomizeProfile}
-            className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] text-xs sm:text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-xl transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] text-xs sm:text-sm font-medium text-white cosmic-tile-active rounded-xl transition-opacity hover:opacity-95 cursor-pointer"
           >
             <Pencil className="w-4 h-4 shrink-0" />
             <span>កែប្រែ Profile របស់ខ្ញុំ</span>
@@ -155,14 +155,14 @@ export function CommunityProfilesView({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="ស្វែងរកតាមឈ្មោះ ឬផ្នែកការងារ..."
-            className="w-full pl-10 pr-4 py-2.5 min-h-[42px] text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-600"
+            className="w-full pl-10 pr-4 py-2.5 min-h-[42px] text-sm cosmic-glass rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
           />
         </div>
 
         <div
           role="tablist"
           aria-label="ត្រងអ្នកប្រើប្រាស់អនឡាញ"
-          className="inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl self-start"
+          className="inline-flex items-center gap-1 p-1 cosmic-subcard rounded-xl self-start"
         >
           <button
             type="button"
@@ -171,8 +171,8 @@ export function CommunityProfilesView({
             onClick={() => setFilterMode('all')}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
               filterMode === 'all'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400'
+                ? 'cosmic-tile-active text-white'
+                : 'text-slate-600 dark:text-slate-300'
             }`}
           >
             ទាំងអស់ ({profiles.length})
@@ -184,8 +184,8 @@ export function CommunityProfilesView({
             onClick={() => setFilterMode('online')}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
               filterMode === 'online'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400'
+                ? 'cosmic-tile-active text-white'
+                : 'text-slate-600 dark:text-slate-300'
             }`}
           >
             កំពុងអនឡាញ ({onlineCount})
@@ -195,11 +195,11 @@ export function CommunityProfilesView({
 
       {/* Directory Grid */}
       {isLoading ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+        <div className="cosmic-glass rounded-2xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">
           កំពុងផ្ទុកបញ្ជី Profile អនឡាញ...
         </div>
       ) : filteredProfiles.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+        <div className="cosmic-glass rounded-2xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">
           មិនមាន Profile ត្រូវនឹងការស្វែងរកនេះទេ។
         </div>
       ) : (
@@ -218,7 +218,7 @@ export function CommunityProfilesView({
                 className={`relative text-left rounded-2xl overflow-hidden transition-colors cursor-pointer flex flex-col ${
                   profile.isCreator
                     ? 'p-[1.5px] bg-amber-300/60 dark:bg-indigo-500/40 shadow-md shadow-amber-500/15 dark:shadow-indigo-500/20'
-                    : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                    : 'cosmic-glass hover:border-blue-400/45'
                 }`}
               >
                 {profile.isCreator && (
@@ -234,7 +234,7 @@ export function CommunityProfilesView({
                 <div
                   className={
                     profile.isCreator
-                      ? 'relative z-10 w-full h-full bg-white dark:bg-slate-900 rounded-[calc(1rem-1.5px)] overflow-hidden flex flex-col'
+                      ? 'relative z-10 w-full h-full bg-white dark:bg-[#0d1738] rounded-[calc(1rem-1.5px)] overflow-hidden flex flex-col'
                       : 'contents'
                   }
                 >
@@ -333,7 +333,7 @@ export function CommunityProfilesView({
                             {profile.displayName}
                           </span>
                           {isSelf && (
-                            <span className="text-[11px] font-medium text-blue-700 dark:text-blue-400">
+                            <span className="text-[11px] font-medium text-blue-700 dark:text-sky-400">
                               (អ្នក)
                             </span>
                           )}

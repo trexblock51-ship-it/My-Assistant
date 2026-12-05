@@ -99,19 +99,24 @@ export function AuthWelcomeScreen({
   const busy = isSigningIn || isSubmittingEmail;
 
   return (
-    <div className="min-h-[100dvh] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-[100dvh] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] flex flex-col cosmic-canvas text-slate-900 dark:text-slate-100 transition-colors duration-200">
       {/* Minimal Top Bar */}
       <header className="max-w-[1160px] w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <span className="text-lg font-display font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          កំណត់ត្រាវត្តមាន
-        </span>
+        <div className="flex items-center gap-2.5">
+          <span className="w-8 h-8 rounded-xl cosmic-tile-active flex items-center justify-center text-white text-sm font-bold shadow-[0_0_16px_rgba(37,99,235,0.45)]">
+            វ
+          </span>
+          <span className="text-lg font-display font-bold tracking-tight text-slate-900 dark:text-white">
+            កំណត់ត្រាវត្តមាន
+          </span>
+        </div>
 
         <button
           type="button"
           onClick={onToggleTheme}
           aria-label={isDark ? 'ប្តូរទៅផ្ទៃភ្លឺ' : 'ប្តូរទៅផ្ទៃងងឹត'}
           title={isDark ? 'ប្តូរទៅផ្ទៃភ្លឺ' : 'ប្តូរទៅផ្ទៃងងឹត'}
-          className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center w-11 h-11 rounded-full cosmic-subcard text-slate-700 dark:text-sky-200 hover:border-sky-400/50 transition-colors cursor-pointer"
         >
           {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>
@@ -136,11 +141,19 @@ export function AuthWelcomeScreen({
               }}
             />
 
-            <div className="relative z-10 w-full bg-white dark:bg-slate-900 rounded-[calc(1.5rem-1.5px)] p-6 sm:p-8 space-y-6 transition-colors duration-200">
-              <div className="text-center sm:text-left">
-                <h1 className="text-2xl sm:text-[26px] font-display font-bold text-slate-900 dark:text-slate-50 leading-snug">
-                  ចូលប្រើដោយគណនី Gmail
-                </h1>
+            <div className="relative z-10 w-full cosmic-glass rounded-[calc(1.5rem-1.5px)] p-6 sm:p-8 space-y-6 transition-colors duration-200">
+              <div className="flex flex-col items-center sm:items-start text-center sm:text-left gap-3">
+                <div className="w-12 h-12 rounded-2xl cosmic-tile-active flex items-center justify-center text-white font-display font-bold text-lg shadow-[0_0_24px_rgba(37,99,235,0.45)]">
+                  វ
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs font-medium text-blue-600 dark:text-sky-300">
+                    សូមស្វាគមន៍មកកាន់ប្រព័ន្ធវត្តមាន
+                  </p>
+                  <h1 className="text-2xl sm:text-[26px] font-display font-bold text-slate-900 dark:text-white leading-snug">
+                    ចូលប្រើដោយគណនី Gmail
+                  </h1>
+                </div>
               </div>
 
           {localRecordsCount > 0 && (
@@ -169,10 +182,14 @@ export function AuthWelcomeScreen({
               type="button"
               onClick={onSignIn}
               disabled={busy}
-              className="w-full min-h-[50px] flex items-center justify-center gap-3 px-5 py-3 text-[15px] font-semibold text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-2xl transition-all active:scale-[0.99] cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+              className="relative overflow-hidden w-full min-h-[50px] flex items-center justify-center gap-3 px-5 py-3 text-[15px] font-semibold text-white cosmic-tile-active rounded-2xl transition-all active:scale-[0.99] cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
             >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent animate-cta-sheen"
+              />
               <svg
-                className="w-5 h-5 shrink-0 bg-white rounded-full p-0.5"
+                className="relative z-10 w-5 h-5 shrink-0 bg-white rounded-full p-0.5"
                 viewBox="0 0 24 24"
                 aria-hidden="true"
               >
@@ -193,7 +210,7 @@ export function AuthWelcomeScreen({
                   d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
                 />
               </svg>
-              <span>
+              <span className="relative z-10">
                 {isSigningIn ? 'កំពុងភ្ជាប់គណនី Gmail...' : 'ចូលរហ័សដោយ Google'}
               </span>
             </button>
@@ -206,22 +223,22 @@ export function AuthWelcomeScreen({
                 setResetSentMessage(null);
               }}
               aria-expanded={showPasswordForm}
-              className="w-full min-h-[46px] flex items-center justify-between gap-2 px-4 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl transition-colors cursor-pointer"
+              className="w-full min-h-[46px] flex items-center justify-between gap-2 px-4 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 cosmic-subcard hover:border-sky-400/45 rounded-2xl transition-colors cursor-pointer"
             >
               <span className="inline-flex items-center gap-2">
-                <KeyRound className="w-4 h-4 text-blue-700 dark:text-blue-400 shrink-0" />
+                <KeyRound className="w-4 h-4 text-blue-600 dark:text-sky-400 shrink-0" />
                 <span>ចូលដោយ Gmail និងពាក្យសម្ងាត់ (ប្រើបានគ្រប់ Device)</span>
               </span>
               {showPasswordForm ? (
-                <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" />
+                <ChevronUp className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
+                <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
               )}
             </button>
 
             {showPasswordForm && (
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-3.5">
-                <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-medium">
+              <div className="p-4 rounded-2xl cosmic-subcard space-y-3.5">
+                <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-950/60 border border-slate-200/80 dark:border-sky-400/15 text-xs font-medium">
                   <button
                     type="button"
                     onClick={() => switchMode('signin')}
@@ -279,7 +296,7 @@ export function AuthWelcomeScreen({
                           if (localError) setLocalError(null);
                         }}
                         placeholder="example@gmail.com"
-                        className="w-full pl-10 pr-3.5 py-2.5 min-h-[44px] text-sm sm:text-base bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-600 dark:focus:border-blue-500 transition-colors"
+                        className="w-full pl-10 pr-3.5 py-2.5 min-h-[44px] text-sm sm:text-base cosmic-subcard rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-sky-400 transition-colors"
                       />
                     </div>
                   </div>
@@ -305,7 +322,7 @@ export function AuthWelcomeScreen({
                             if (localError) setLocalError(null);
                           }}
                           placeholder="យ៉ាងតិច ៦ តួអក្សរ"
-                          className="w-full pl-3.5 pr-11 py-2.5 min-h-[44px] text-sm sm:text-base bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-600 dark:focus:border-blue-500 transition-colors"
+                          className="w-full pl-3.5 pr-11 py-2.5 min-h-[44px] text-sm sm:text-base cosmic-subcard rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-sky-400 transition-colors"
                         />
                         <button
                           type="button"

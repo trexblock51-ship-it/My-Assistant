@@ -76,14 +76,22 @@ export function CheckInCelebration({ celebration }: CheckInCelebrationProps) {
               initial={{ scale: 0.86, y: 12, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.94, y: -8, opacity: 0 }}
-              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-xl rounded-2xl px-6 py-4 flex items-center gap-3.5"
+              transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+              className={`relative overflow-hidden cosmic-glass rounded-2xl px-6 py-4 flex items-center gap-3.5 ${
+                isCheckOut
+                  ? 'ring-1 ring-emerald-400/40 shadow-[0_18px_42px_-12px_rgba(16,185,129,0.42)]'
+                  : 'ring-1 ring-sky-400/45 shadow-[0_18px_42px_-12px_rgba(56,189,248,0.48)]'
+              }`}
             >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-card-sheen"
+              />
               <div
-                className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${
+                className={`relative z-10 w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${
                   isCheckOut
-                    ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400'
-                    : 'bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400'
+                    ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 shadow-[0_0_16px_-2px_rgba(16,185,129,0.45)]'
+                    : 'bg-sky-500/20 text-blue-600 dark:text-sky-300 shadow-[0_0_16px_-2px_rgba(56,189,248,0.5)]'
                 }`}
               >
                 <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none">
@@ -99,15 +107,15 @@ export function CheckInCelebration({ celebration }: CheckInCelebrationProps) {
                   />
                 </svg>
               </div>
-              <div className="min-w-0">
-                <div className="text-sm font-display font-bold text-slate-900 dark:text-slate-50 whitespace-nowrap">
+              <div className="relative z-10 min-w-0">
+                <div className="text-sm font-display font-bold text-slate-900 dark:text-white whitespace-nowrap">
                   {isCheckOut
                     ? 'បានបញ្ចប់វេនធ្វើការថ្ងៃនេះ'
                     : celebration.mode === 'afternoon'
                     ? 'បានចុះម៉ោងចូលវិញរសៀលរួចរាល់'
                     : 'បានចុះម៉ោងចូលរួចរាល់'}
                 </div>
-                <div className="text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums whitespace-nowrap mt-0.5">
+                <div className="text-xs text-slate-600 dark:text-sky-200/85 font-mono tabular-nums whitespace-nowrap mt-0.5">
                   {celebration.time} · {celebration.subtitle}
                 </div>
               </div>

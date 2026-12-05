@@ -126,7 +126,7 @@ export function MonthlyAnalyticsView({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors duration-200">
+      <div className="cosmic-glass rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors duration-200">
         <div className="space-y-1">
           <h1 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-slate-50">
             របាយការណ៍សង្ខេបប្រចាំ{monthLabel}
@@ -144,7 +144,7 @@ export function MonthlyAnalyticsView({
             whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.14 }}
             onClick={handleCopyClick}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[42px] text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[42px] text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-100 cosmic-subcard hover:border-sky-400/45 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {copiedJustNow ? (
               <Check className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -159,7 +159,7 @@ export function MonthlyAnalyticsView({
             whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.14 }}
             onClick={onPrintReport}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[42px] text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[42px] text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-100 cosmic-subcard hover:border-sky-400/45 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Printer className="w-4 h-4 shrink-0" />
             <span>បោះពុម្ព / PDF</span>
@@ -170,7 +170,7 @@ export function MonthlyAnalyticsView({
             whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.14 }}
             onClick={onExportCsv}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] text-xs sm:text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] text-xs sm:text-sm font-medium text-white cosmic-tile-active rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-4 h-4 shrink-0" />
             <span>ទាញយក CSV</span>
@@ -186,7 +186,7 @@ export function MonthlyAnalyticsView({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5 transition-colors duration-200"
+          className="cosmic-glass rounded-3xl p-6 space-y-5 transition-colors duration-200"
         >
           <div className="flex items-center justify-between">
             <h2 className="text-base font-display font-semibold text-slate-900 dark:text-slate-100">
@@ -265,7 +265,7 @@ export function MonthlyAnalyticsView({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5 transition-colors duration-200"
+          className="cosmic-glass rounded-3xl p-6 space-y-5 transition-colors duration-200"
         >
           <div className="flex items-center justify-between">
             <h2 className="text-base font-display font-semibold text-slate-900 dark:text-slate-100">
@@ -303,9 +303,9 @@ export function MonthlyAnalyticsView({
       {/* Daily Late & OT Report Breakdown */}
       <section
         aria-label="របាយការណ៍ប្រចាំថ្ងៃ ការគណនាមកយឺត និងនាទី OT"
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 space-y-5 transition-colors duration-200"
+        className="cosmic-glass rounded-3xl p-5 sm:p-6 space-y-5 transition-colors duration-200"
       >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200/70 dark:border-sky-400/15 pb-4">
           <div className="space-y-1">
             <h2 className="text-base font-display font-semibold text-slate-900 dark:text-slate-100">
               របាយការណ៍ប្រចាំថ្ងៃ៖ ការគណនានាទីមកយឺត និងនាទី OT
